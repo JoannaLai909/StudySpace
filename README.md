@@ -132,6 +132,79 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，主要提
 
 ---
 
+### 10. 共用名詞表（Shared Glossary）
+
+為確保五位組員在系統分析、UML 圖表及 Java 程式開發時使用相同的名稱，本專題統一以下中英文術語。
+
+所有組員在製作文件、圖表、程式變數及方法名稱時，應優先使用本表所列的名稱，避免同一功能出現不同稱呼。
+
+#### 10.1 使用者與系統基本名詞
+
+| 中文名稱 | 統一英文名稱 | 說明 |
+|---|---|---|
+| 學生 | Student | 使用系統進行座位預約的使用者 |
+| 管理員 | Admin | 負責管理自習室、座位、預約及學生資料的人員 |
+| 自習室 | StudyRoom | 校園內提供學生使用的自習空間 |
+| 座位 | Seat | 自習室內可供預約的單一座位 |
+| 預約時段 | TimeSlot | 系統依照自習室開放時間提供的預設時段 |
+| 系統通知 | Notification | 顯示給學生的預約或候補相關訊息 |
+
+#### 10.2 預約相關名詞
+
+| 中文名稱 | 統一英文名稱 | 說明 |
+|---|---|---|
+| 預約 | Reservation | 學生預約特定自習室、日期、時段及單一座位的紀錄 |
+| 預約紀錄 | Reservation Record | 系統保存的預約資料 |
+| 取消預約 | Cancel Reservation | 學生取消自己尚未完成的預約 |
+| 預約確認 | Reservation Confirmation | 預約建立或確認成功的操作 |
+| 可預約座位 | Available Seat | 目前符合預約條件且未被占用或保留的座位 |
+| 座位釋出 | Seat Release | 原本被預約或保留的座位重新變成可分配的狀態 |
+| 報到 | Check-in | 學生在規定期限內完成到場確認 |
+| 報到期限 | Check-in Deadline | 學生必須完成報到的時間限制 |
+| 逾時未報到 | No-show | 學生未在規定期限內完成報到的情況 |
+
+#### 10.3 候補相關名詞
+
+| 中文名稱 | 統一英文名稱 | 說明 |
+|---|---|---|
+| 候補 | Waitlist | 當指定自習室及時段沒有可預約座位時，學生可以加入的等待名單 |
+| 候補紀錄 | Waitlist Entry | 學生加入候補名單後產生的資料 |
+| 候補順位 | Waitlist Position | 學生在候補名單中的先後順序 |
+| 候補保留 | Temporary Seat Hold | 座位釋出後，系統暫時保留給候補學生的機制 |
+| 保留期限 | Hold Period | 候補學生取得座位保留資格後，可以確認的時間 |
+| 候補確認期限 | Hold Expiration Time | 候補保留資格的到期時間 |
+| 候補確認 | Accept Waitlist Offer | 學生接受系統提供的候補座位 |
+| 候補逾時 | Waitlist Offer Expiration | 學生未在保留期限內確認候補資格 |
+| 候補遞補 | Waitlist Advancement | 前一位候補者未確認時，系統依序處理下一位候補者 |
+
+#### 10.4 時間與系統管理名詞
+
+| 中文名稱 | 統一英文名稱 | 說明 |
+|---|---|---|
+| 開放時間 | Opening Hours | 自習室允許使用的時間範圍 |
+| 時段開始時間 | Slot Start Time | 預約時段的開始時間 |
+| 時段結束時間 | Slot End Time | 預約時段的結束時間 |
+| 保留開始時間 | Hold Start Time | 系統開始保留座位的時間 |
+| 保留到期時間 | Hold Expiration Time | 15 分鐘候補保留期限的截止時間 |
+| 確認時間 | Confirmation Time | 學生成功確認候補的時間 |
+| 資料管理 | Data Management | 管理員對系統資料進行查詢及維護 |
+
+#### 10.5 名詞使用統一原則
+
+為避免不同圖表及程式之間出現名稱不一致的問題，所有組員應遵守以下原則：
+
+1. **Reservation 與 Waitlist 不可混用：** Reservation 代表已建立的預約紀錄；Waitlist 代表尚在等待座位的候補機制。
+2. **Seat 與 StudyRoom 不可混用：** StudyRoom 是自習室，Seat 是自習室內的單一座位。
+3. **Check-in 與 Confirmation 不可混用：** Check-in 是學生完成報到；Confirmation 是學生確認接受候補座位。
+4. **Hold Expiration 與 Check-in Deadline 不可混用：** 前者是候補保留資格的截止時間；後者是學生完成報到的期限。
+5. **Waitlist Position 代表候補順序，不代表座位編號。**
+6. 候補登記時不指定座位，實際座位由系統在座位釋出及分配時處理。
+7. UML 圖表中的英文名稱應盡量與本名詞表一致。
+8. Java 類別、方法及變數名稱應使用一致的英文命名，避免同一功能出現多種名稱。
+9. 若需要新增名詞或修改既有名稱，應先經過組員討論，再同步更新 README 及相關文件。
+
+**注意：** 本名詞表統一的是專題溝通與命名方式，不代表所有尚未決定的系統規則已經確定。若涉及尚未討論的功能或時間條件，應先標記為待決事項，不可自行假設。
+
 **Project:** StudySpace  
 **Project Type:** System Analysis and Design Final Project  
 **Team Size:** 5 Members  
