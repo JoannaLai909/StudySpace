@@ -5,7 +5,10 @@ import studyspace.ui.port.AuthService.LoginResult;
 import studyspace.ui.port.WaitlistService;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -14,9 +17,16 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridLayout;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.util.Arrays;
 
 /**
@@ -27,9 +37,9 @@ public final class LoginFrame extends JFrame {
     private final AuthService authService;
     private final WaitlistService waitlistService;
 
-    private final JTextField accountField = new JTextField(16);
-    private final JPasswordField passwordField = new JPasswordField(16);
-    private final JLabel errorLabel = new JLabel(" ");
+    private final JTextField accountField = new JTextField(18);
+    private final JPasswordField passwordField = new JPasswordField(18);
+    private final JLabel errorLabel = UiStyle.label(" ", Font.PLAIN, 13, UiStyle.DANGER);
 
     public LoginFrame(AuthService authService, WaitlistService waitlistService) {
         super("StudySpace 登入");
@@ -37,53 +47,114 @@ public final class LoginFrame extends JFrame {
         this.waitlistService = waitlistService;
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setContentPane(buildContent());
-        pack();
+        JPanel root = new JPanel(new GridLayout(1, 2));
+        root.add(buildBrandPanel());
+        root.add(buildFormPanel());
+        setContentPane(root);
+        setSize(860, 520);
         setResizable(false);
         setLocationRelativeTo(null);
     }
 
-    private JPanel buildContent() {
-        JPanel root = new JPanel(new BorderLayout(0, 16));
-        root.setBorder(UiStyle.padding(28));
+    /** 左側品牌區：漸層背景與系統特色。 */
+    private JComponent buildBrandPanel() {
+        JPanel brand = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                UiStyle.antialias(g2);
+                g2.setPaint(new GradientPaint(0, 0, new Color(0x4F46E5), getWidth(), getHeight(), new Color(0x7C3AED)));
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                // 裝飾圓
+                g2.setColor(new Color(255, 255, 255, 22));
+                g2.fillOval(getWidth() - 170, -60, 260, 260);
+                g2.fillOval(-80, getHeight() - 150, 220, 220);
+                g2.dispose();
+            }
+        };
+        brand.setLayout(new BoxLayout(brand, BoxLayout.Y_AXIS));
+        brand.setBorder(BorderFactory.createEmptyBorder(60, 44, 40, 44));
 
-        JPanel header = new JPanel(new BorderLayout(0, 4));
-        header.add(UiStyle.title("StudySpace"), BorderLayout.NORTH);
-        header.add(UiStyle.hint("校園自習室座位預約與候補管理系統"), BorderLayout.SOUTH);
-        root.add(header, BorderLayout.NORTH);
+        JLabel logo = UiStyle.label("StudySpace", Font.BOLD, 34, Color.WHITE);
+        JLabel subtitle = UiStyle.label("校園自習室座位預約與候補管理系統", Font.PLAIN, 15, new Color(0xE0E7FF));
+        brand.add(left(logo));
+        brand.add(Box.createVerticalStrut(8));
+        brand.add(left(subtitle));
+        brand.add(Box.createVerticalStrut(44));
+        brand.add(left(feature("查看自習室座位狀況")));
+        brand.add(Box.createVerticalStrut(14));
+        brand.add(left(feature("座位已滿時登記候補，依順位遞補")));
+        brand.add(Box.createVerticalStrut(14));
+        brand.add(left(feature("登入即可查看候補通知並確認座位")));
+        brand.add(Box.createVerticalGlue());
+        return brand;
+    }
 
-        JPanel form = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(6, 0, 6, 10);
-        c.anchor = GridBagConstraints.WEST;
+    private JLabel feature(String text) {
+        return UiStyle.label("✓  " + text, Font.PLAIN, 14, Color.WHITE);
+    }
 
-        c.gridx = 0; c.gridy = 0;
-        form.add(new JLabel("帳號"), c);
-        c.gridx = 1; c.fill = GridBagConstraints.HORIZONTAL; c.weightx = 1;
-        form.add(accountField, c);
+    private static JComponent left(JComponent c) {
+        c.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return c;
+    }
 
-        c.gridx = 0; c.gridy = 1; c.fill = GridBagConstraints.NONE; c.weightx = 0;
-        form.add(new JLabel("密碼"), c);
-        c.gridx = 1; c.fill = GridBagConstraints.HORIZONTAL; c.weightx = 1;
-        form.add(passwordField, c);
+    /** 右側登入表單。 */
+    private JComponent buildFormPanel() {
+        JPanel wrap = new JPanel(new BorderLayout());
+        wrap.setBackground(UiStyle.SURFACE);
+        wrap.setBorder(BorderFactory.createEmptyBorder(56, 48, 32, 48));
 
-        c.gridx = 1; c.gridy = 2;
-        errorLabel.setForeground(UiStyle.DANGER);
-        form.add(errorLabel, c);
-        root.add(form, BorderLayout.CENTER);
+        JPanel form = UiStyle.clear(null);
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 
-        JPanel bottom = new JPanel(new BorderLayout(0, 10));
+        form.add(left(UiStyle.title("歡迎回來")));
+        form.add(Box.createVerticalStrut(6));
+        form.add(left(UiStyle.hint("請使用學號或管理員帳號登入")));
+        form.add(Box.createVerticalStrut(30));
+
+        form.add(left(UiStyle.label("帳號", Font.BOLD, 13, UiStyle.TEXT)));
+        form.add(Box.createVerticalStrut(6));
+        form.add(left(styleInput(accountField)));
+        form.add(Box.createVerticalStrut(16));
+        form.add(left(UiStyle.label("密碼", Font.BOLD, 13, UiStyle.TEXT)));
+        form.add(Box.createVerticalStrut(6));
+        form.add(left(styleInput(passwordField)));
+        form.add(Box.createVerticalStrut(8));
+        form.add(left(errorLabel));
+        form.add(Box.createVerticalStrut(12));
+
         JButton loginButton = UiStyle.primary("登入");
+        loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         loginButton.addActionListener(e -> doLogin());
         getRootPane().setDefaultButton(loginButton); // 按 Enter 即可登入
-        bottom.add(loginButton, BorderLayout.NORTH);
+        form.add(left(loginButton));
+        wrap.add(form, BorderLayout.NORTH);
 
-        JPanel demo = new JPanel(new BorderLayout());
-        demo.setBorder(BorderFactory.createTitledBorder("TEST ONLY 測試帳號"));
-        demo.add(UiStyle.hint("<html>學生：s001 / test123、s002 / test123<br>管理員：admin / admin123</html>"));
-        bottom.add(demo, BorderLayout.SOUTH);
-        root.add(bottom, BorderLayout.SOUTH);
-        return root;
+        JPanel demo = new UiStyle.RoundPanel(new BorderLayout(0, 4), UiStyle.WARNING_SOFT, null, 12);
+        demo.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        demo.add(UiStyle.label("TEST ONLY 測試帳號", Font.BOLD, 12, UiStyle.WARNING), BorderLayout.NORTH);
+        demo.add(UiStyle.label("<html>學生：s001 / test123、s002 / test123<br>管理員：admin / admin123</html>",
+                Font.PLAIN, 12, UiStyle.WARNING), BorderLayout.CENTER);
+        wrap.add(demo, BorderLayout.SOUTH);
+        return wrap;
+    }
+
+    private JComponent styleInput(JTextField field) {
+        field.setFont(UiStyle.font(Font.PLAIN, 15));
+        field.setForeground(UiStyle.TEXT);
+        field.setBackground(UiStyle.SURFACE);
+        field.setCaretColor(UiStyle.PRIMARY);
+        field.setBorder(UiStyle.inputBorder());
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        field.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) { field.repaint(); }
+
+            @Override
+            public void focusLost(FocusEvent e) { field.repaint(); }
+        });
+        return field;
     }
 
     private void doLogin() {

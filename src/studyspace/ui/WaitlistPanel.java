@@ -9,15 +9,22 @@ import studyspace.ui.port.WaitlistService.WaitlistEntryView;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -41,6 +48,7 @@ public final class WaitlistPanel extends JPanel {
     private static final int DEMO_DATE_RANGE_DAYS = 7;
 
     private static final DateTimeFormatter DATE_LABEL = DateTimeFormatter.ofPattern("yyyy-MM-dd (E)");
+    private static final int COL_STATUS = 6;
 
     /** 目前在表單中選擇的自習室、日期、時段。 */
     public record Selection(String roomId, LocalDate date, int slotNo) { }
@@ -52,7 +60,7 @@ public final class WaitlistPanel extends JPanel {
     private final JComboBox<DateOption> dateBox = new JComboBox<>();
     private final JComboBox<StudyRoomView> roomBox = new JComboBox<>();
     private final JComboBox<TimeSlotView> slotBox = new JComboBox<>();
-    private final JLabel availabilityLabel = new JLabel(" ");
+    private final UiStyle.Pill availabilityPill = new UiStyle.Pill(" ", UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
     private final JButton registerButton = UiStyle.primary("登記候補");
 
     private final DefaultTableModel tableModel = new DefaultTableModel(
@@ -63,17 +71,21 @@ public final class WaitlistPanel extends JPanel {
         }
     };
     private final JTable table = new JTable(tableModel);
-    private final JButton cancelButton = new JButton("取消選取的候補");
+    private final JButton cancelButton = UiStyle.danger("取消選取的候補");
+    private final JLabel countLabel = UiStyle.hint("");
     private List<WaitlistEntryView> currentEntries = new ArrayList<>();
 
     public WaitlistPanel(WaitlistService service, String studentId, Runnable onDataChanged) {
-        super(new BorderLayout(0, 12));
+        super(new BorderLayout(0, 16));
         this.service = service;
         this.studentId = studentId;
         this.onDataChanged = onDataChanged;
-        setBorder(UiStyle.padding(12));
+        setOpaque(false);
 
-        add(buildForm(), BorderLayout.NORTH);
+        JPanel top = UiStyle.clear(new BorderLayout(0, 16));
+        top.add(buildHeader(), BorderLayout.NORTH);
+        top.add(buildForm(), BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
         add(buildTable(), BorderLayout.CENTER);
 
         LocalDate today = service.now().toLocalDate();
@@ -94,49 +106,122 @@ public final class WaitlistPanel extends JPanel {
         updateAvailability();
     }
 
-    private JPanel buildForm() {
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("登記候補（不指定座位）"));
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(6, 8, 6, 8);
-        c.anchor = GridBagConstraints.WEST;
-
-        c.gridx = 0; c.gridy = 0; form.add(new JLabel("日期"), c);
-        c.gridx = 1; form.add(dateBox, c);
-        c.gridx = 2; form.add(new JLabel("自習室"), c);
-        c.gridx = 3; form.add(roomBox, c);
-        c.gridx = 4; form.add(new JLabel("時段"), c);
-        c.gridx = 5; form.add(slotBox, c);
-
-        c.gridx = 0; c.gridy = 1; c.gridwidth = 5;
-        form.add(availabilityLabel, c);
-        c.gridx = 5; c.gridwidth = 1; c.anchor = GridBagConstraints.EAST;
-        form.add(registerButton, c);
-
-        c.gridx = 0; c.gridy = 2; c.gridwidth = 6; c.anchor = GridBagConstraints.WEST;
-        form.add(UiStyle.demoTag("DEMO ONLY：日期範圍暫定 " + DEMO_DATE_RANGE_DAYS
-                + " 天（可提前幾天候補尚待組員決定，README §7.1）"), c);
-        return form;
+    private JComponent buildHeader() {
+        JPanel header = UiStyle.clear(new BorderLayout(0, 4));
+        header.add(UiStyle.title("候補登記"), BorderLayout.NORTH);
+        header.add(UiStyle.hint("座位已滿時，可依自習室、日期與時段登記候補；候補不指定座位，有座位釋出時依順位保留給您。"),
+                BorderLayout.SOUTH);
+        return header;
     }
 
-    private JPanel buildTable() {
-        JPanel panel = new JPanel(new BorderLayout(0, 6));
-        panel.setBorder(BorderFactory.createTitledBorder("我的候補紀錄"));
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setRowHeight(26);
-        table.getTableHeader().setReorderingAllowed(false);
-        int[] widths = {45, 110, 150, 150, 95, 75, 170};
+    private JComponent buildForm() {
+        JPanel card = UiStyle.card(new BorderLayout(0, 14));
+
+        JPanel fields = UiStyle.clear(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(0, 0, 0, 14);
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.weightx = 1;
+        c.gridy = 0;
+        c.gridx = 0; fields.add(field("日期", dateBox), c);
+        c.gridx = 1; fields.add(field("自習室", roomBox), c);
+        c.gridx = 2; fields.add(field("時段", slotBox), c);
+        c.gridx = 3; c.weightx = 0; c.insets = new Insets(0, 0, 0, 0);
+        c.anchor = GridBagConstraints.SOUTH; c.fill = GridBagConstraints.NONE;
+        registerButton.setPreferredSize(new Dimension(130, 40));
+        fields.add(registerButton, c);
+        card.add(fields, BorderLayout.CENTER);
+
+        JPanel status = UiStyle.clear(new BorderLayout());
+        status.add(availabilityPill, BorderLayout.WEST);
+        status.add(UiStyle.demoTag("DEMO ONLY：日期範圍暫定 " + DEMO_DATE_RANGE_DAYS + " 天（README §7.1 待決）"),
+                BorderLayout.EAST);
+        card.add(status, BorderLayout.SOUTH);
+        return card;
+    }
+
+    private JComponent field(String label, JComboBox<?> box) {
+        JPanel p = UiStyle.clear(new BorderLayout(0, 6));
+        p.add(UiStyle.label(label, Font.BOLD, 13, UiStyle.MUTED), BorderLayout.NORTH);
+        UiStyle.styleCombo(box);
+        box.setPreferredSize(new Dimension(180, 40));
+        p.add(box, BorderLayout.CENTER);
+        return p;
+    }
+
+    private JComponent buildTable() {
+        JPanel card = UiStyle.card(new BorderLayout(0, 12));
+
+        JPanel head = UiStyle.clear(new BorderLayout());
+        head.add(UiStyle.heading("我的候補紀錄"), BorderLayout.WEST);
+        head.add(countLabel, BorderLayout.EAST);
+        card.add(head, BorderLayout.NORTH);
+
+        styleTable(table);
+        int[] widths = {50, 120, 150, 150, 100, 90, 170};
         for (int i = 0; i < widths.length; i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
+        table.getColumnModel().getColumn(5).setCellRenderer(new PositionRenderer());
+        table.getColumnModel().getColumn(COL_STATUS).setCellRenderer(new StatusRenderer());
         table.getSelectionModel().addListSelectionListener(e -> updateCancelButton());
-        panel.add(new JScrollPane(table), BorderLayout.CENTER);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        actions.add(UiStyle.hint("候補順位依登記時間排序（C32）；等待中或保留期間都可以取消（C21）"));
-        actions.add(cancelButton);
-        panel.add(actions, BorderLayout.SOUTH);
-        return panel;
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createLineBorder(UiStyle.BORDER));
+        scroll.getViewport().setBackground(UiStyle.SURFACE);
+        card.add(scroll, BorderLayout.CENTER);
+
+        JPanel actions = UiStyle.clear(new BorderLayout());
+        actions.add(UiStyle.hint("候補順位依登記時間排序（C32）；等待中或保留期間都可以取消（C21）"), BorderLayout.WEST);
+        JPanel right = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        right.add(cancelButton);
+        actions.add(right, BorderLayout.EAST);
+        card.add(actions, BorderLayout.SOUTH);
+        return card;
+    }
+
+    static void styleTable(JTable t) {
+        t.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        t.setRowHeight(40);
+        t.setShowVerticalLines(false);
+        t.setShowHorizontalLines(true);
+        t.setGridColor(UiStyle.BORDER);
+        t.setIntercellSpacing(new Dimension(0, 1));
+        t.setFont(UiStyle.font(Font.PLAIN, 14));
+        t.setForeground(UiStyle.TEXT);
+        t.setSelectionBackground(UiStyle.PRIMARY_SOFT);
+        t.setSelectionForeground(UiStyle.TEXT);
+        t.setFillsViewportHeight(true);
+        t.setBackground(UiStyle.SURFACE);
+
+        JTableHeader header = t.getTableHeader();
+        header.setReorderingAllowed(false);
+        header.setPreferredSize(new Dimension(0, 38));
+        header.setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                           boolean hasFocus, int row, int column) {
+                JLabel l = (JLabel) super.getTableCellRendererComponent(table, value, false, false, row, column);
+                l.setFont(UiStyle.font(Font.BOLD, 13));
+                l.setForeground(UiStyle.MUTED);
+                l.setBackground(new Color(0xF9FAFB));
+                l.setOpaque(true);
+                l.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 0, UiStyle.BORDER),
+                        BorderFactory.createEmptyBorder(0, 12, 0, 8)));
+                return l;
+            }
+        });
+
+        t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                           boolean hasFocus, int row, int column) {
+                JLabel l = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
+                l.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 8));
+                return l;
+            }
+        });
     }
 
     /** 重新讀取候補紀錄與座位狀態。 */
@@ -155,6 +240,8 @@ public final class WaitlistPanel extends JPanel {
                     e.statusText()
             });
         }
+        long active = currentEntries.stream().filter(WaitlistEntryView::cancellable).count();
+        countLabel.setText("共 " + currentEntries.size() + " 筆，進行中 " + active + " 筆");
         updateCancelButton();
     }
 
@@ -173,12 +260,12 @@ public final class WaitlistPanel extends JPanel {
         Selection s = currentSelection();
         int available = service.getAvailableSeatCount(s.roomId(), s.date(), s.slotNo());
         if (available > 0) {
-            availabilityLabel.setText("目前尚有 " + available + " 個可預約座位，請直接預約，不需候補。");
-            availabilityLabel.setForeground(UiStyle.SUCCESS);
+            availabilityPill.setText("● 尚有 " + available + " 個可預約座位，請直接預約，不需候補");
+            availabilityPill.setColors(UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
             registerButton.setEnabled(false);
         } else {
-            availabilityLabel.setText("此時段已無可預約座位，可以登記候補。");
-            availabilityLabel.setForeground(UiStyle.DANGER);
+            availabilityPill.setText("● 此時段已額滿，可以登記候補");
+            availabilityPill.setColors(UiStyle.DANGER_SOFT, UiStyle.DANGER);
             registerButton.setEnabled(true);
         }
     }
@@ -226,6 +313,48 @@ public final class WaitlistPanel extends JPanel {
     private void showResult(ActionResult result, String title) {
         JOptionPane.showMessageDialog(this, result.message(), title,
                 result.success() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+    }
+
+    /** 候補順位：粗體主色。 */
+    private static final class PositionRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                       boolean hasFocus, int row, int column) {
+            JLabel l = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
+            l.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 8));
+            boolean ranked = value != null && !"—".equals(value);
+            l.setFont(UiStyle.font(ranked ? Font.BOLD : Font.PLAIN, 14));
+            l.setForeground(ranked ? UiStyle.PRIMARY : UiStyle.MUTED);
+            return l;
+        }
+    }
+
+    /** 狀態欄：依狀態顯示不同顏色的膠囊標籤。 */
+    private static final class StatusRenderer implements javax.swing.table.TableCellRenderer {
+        private final UiStyle.Pill pill = new UiStyle.Pill("", null, UiStyle.TEXT);
+        private final JPanel cell = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 9));
+
+        StatusRenderer() {
+            cell.add(pill);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                       boolean hasFocus, int row, int column) {
+            String text = value == null ? "" : value.toString();
+            pill.setText(text);
+            if (text.contains("待確認")) {
+                pill.setColors(UiStyle.WARNING_SOFT, UiStyle.WARNING);
+            } else if (text.contains("等待")) {
+                pill.setColors(UiStyle.PRIMARY_SOFT, UiStyle.PRIMARY);
+            } else if (text.contains("已確認")) {
+                pill.setColors(UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
+            } else {
+                pill.setColors(new Color(0xF3F4F6), UiStyle.MUTED);
+            }
+            cell.setBackground(isSelected ? table.getSelectionBackground() : table.getBackground());
+            return cell;
+        }
     }
 
     /** 日期下拉選單的選項。 */
