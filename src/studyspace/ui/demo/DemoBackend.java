@@ -1,0 +1,529 @@
+package studyspace.ui.demo;
+
+import studyspace.ui.port.AuthService;
+import studyspace.ui.port.WaitlistService;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * DEMO ONLY — 記憶體內的假資料後端，只用來讓登入、候補登記、通知畫面可以獨立執行與展示。
+ *
+ * <p>正式版本會由組員 C 的類別與 SQLite 存取、組員 D 的候補分配邏輯取代。
+ * 本類別中的資料與流程不代表正式 Class Diagram 或 State-chart 設計。
+ *
+ * <p>已套用的已確認規則：C08、C09、C16、C17、C18、C20、C21、C24、C25、C27、C29、C30、C32。
+ * 碰到 README §7 仍待確認的事項時，以 {@code [待決]} 註解標出，並採用最保守、可輕易修改的寫法。
+ */
+public final class DemoBackend implements AuthService, WaitlistService, DemoControls {
+
+    // ===== 已確認規則中的時間常數（README §6.4：三種時間不可混用）=====
+    /** C09：候補保留確認期限。 */
+    private static final Duration HOLD_CONFIRM_WINDOW = Duration.ofMinutes(15);
+    /** C16：候補確認成功後的報到期限。 */
+    private static final Duration WAITLIST_CHECK_IN_WINDOW = Duration.ofMinutes(10);
+    /** C12 / C30：建立新候補保留時，距離時段結束至少剩餘的時間。 */
+    private static final Duration MIN_REMAINING_FOR_NEW_HOLD = Duration.ofMinutes(25);
+    /** C18：每位學生最多持有的有效預約數。 */
+    private static final int MAX_ACTIVE_RESERVATIONS = 3;
+
+    private final Clock clock;
+
+    private final List<StudyRoomView> rooms = List.of(       // C24
+            new StudyRoomView("A", "Study Room A", 10),
+            new StudyRoomView("B", "Study Room B", 15),
+            new StudyRoomView("C", "Study Room C", 20));
+
+    private final List<TimeSlotView> slots = new ArrayList<>(); // C25
+
+    private final Map<String, DemoAccount> accounts = new LinkedHashMap<>();
+    private final List<DemoReservation> reservations = new ArrayList<>();
+    private final List<DemoWaitlistEntry> entries = new ArrayList<>();
+    private final List<DemoHold> holds = new ArrayList<>();
+    private final List<DemoNotification> notifications = new ArrayList<>();
+
+    private long nextEntryId = 1;
+    private long nextHoldId = 1;
+    private long nextNotificationId = 1;
+    private long nextReservationId = 1;
+
+    public DemoBackend() {
+        this(Clock.systemDefaultZone());
+    }
+
+    public DemoBackend(Clock clock) {
+        this.clock = clock;
+        for (int i = 0; i < 7; i++) {
+            LocalTime start = LocalTime.of(8 + i * 2, 0);
+            slots.add(new TimeSlotView(i + 1, start, start.plusHours(2)));
+        }
+        seedDemoData();
+    }
+
+    // =====================================================================
+    // AuthService
+    // =====================================================================
+
+    @Override
+    public LoginResult login(String account, char[] password) {
+        if (account == null || account.isBlank() || password == null || password.length == 0) {
+            return LoginResult.fail("請輸入帳號與密碼");
+        }
+        DemoAccount acc = accounts.get(account.trim().toLowerCase());
+        if (acc == null || !acc.passwordHash.equals(hash(acc.salt, password))) {
+            // 不透露是帳號還是密碼錯誤
+            return LoginResult.fail("帳號或密碼錯誤");
+        }
+        return LoginResult.ok(acc.userId, acc.displayName, acc.role);
+    }
+
+    // =====================================================================
+    // WaitlistService
+    // =====================================================================
+
+    @Override
+    public LocalDateTime now() {
+        return LocalDateTime.now(clock);
+    }
+
+    @Override
+    public List<StudyRoomView> getStudyRooms() {
+        return rooms;
+    }
+
+    @Override
+    public List<TimeSlotView> getTimeSlots() {
+        return List.copyOf(slots);
+    }
+
+    @Override
+    public int getAvailableSeatCount(String roomId, LocalDate date, int slotNo) {
+        StudyRoomView room = room(roomId);
+        long occupied = reservations.stream()
+                .filter(r -> r.active && r.roomId.equals(roomId) && r.date.equals(date) && r.slotNo == slotNo)
+                .count();
+        long held = holds.stream()
+                .filter(h -> h.isPending(now()) && h.entry.roomId.equals(roomId)
+                        && h.entry.date.equals(date) && h.entry.slotNo == slotNo)
+                .count();
+        return (int) Math.max(0, room.seatCount() - occupied - held);
+    }
+
+    @Override
+    public ActionResult registerWaitlist(String studentId, String roomId, LocalDate date, int slotNo) {
+        processExpiredHolds(); // C26：操作時檢查逾時資料
+        LocalDateTime slotEnd = date.atTime(slot(slotNo).end());
+        if (!now().isBefore(slotEnd)) {
+            return ActionResult.fail("此時段已結束，無法登記候補。");
+        }
+        // README §5.4：指定自習室、日期及時段沒有可預約座位時，學生可以加入候補。
+        if (getAvailableSeatCount(roomId, date, slotNo) > 0) {
+            return ActionResult.fail("此時段仍有可預約座位，請直接預約，不需登記候補。");
+        }
+        // C20：同一學生的候補時段不可重疊（固定 2 小時時段 → 同日同時段即重疊）
+        boolean overlapWaitlist = entries.stream()
+                .anyMatch(e -> e.studentId.equals(studentId) && e.isActive()
+                        && e.date.equals(date) && e.slotNo == slotNo);
+        if (overlapWaitlist) {
+            return ActionResult.fail("您在 " + date + " Slot " + slotNo + " 已有候補，時段不可重疊（C20）。");
+        }
+        // C27：有效預約與有效候補不得重疊
+        boolean overlapReservation = reservations.stream()
+                .anyMatch(r -> r.studentId.equals(studentId) && r.active
+                        && r.date.equals(date) && r.slotNo == slotNo);
+        if (overlapReservation) {
+            return ActionResult.fail("您在 " + date + " Slot " + slotNo + " 已有有效預約，不可再登記重疊時段的候補（C27）。");
+        }
+        // [待決 §7.1] 時段已開始後是否仍可登記候補、可提前幾天登記，尚未決定；目前不另外限制。
+        DemoWaitlistEntry entry = new DemoWaitlistEntry(nextEntryId++, studentId, roomId, date, slotNo, now());
+        entries.add(entry);
+        int position = positionOf(entry);
+        return ActionResult.ok("候補登記成功！目前順位：第 " + position + " 位。\n"
+                + "有座位釋出時，請登入系統查看通知，並於 15 分鐘內確認。");
+    }
+
+    @Override
+    public List<WaitlistEntryView> getMyWaitlistEntries(String studentId) {
+        processExpiredHolds();
+        return entries.stream()
+                .filter(e -> e.studentId.equals(studentId))
+                .sorted(Comparator.comparing((DemoWaitlistEntry e) -> e.date)
+                        .thenComparingInt(e -> e.slotNo)
+                        .thenComparingLong(e -> e.entryId))
+                .map(e -> new WaitlistEntryView(e.entryId, room(e.roomId).name(), e.date, slot(e.slotNo),
+                        e.registeredAt,
+                        e.status == EntryStatus.WAITING ? positionOf(e) : null,
+                        e.status.label,
+                        e.isActive()))
+                .toList();
+    }
+
+    @Override
+    public ActionResult cancelWaitlist(String studentId, long entryId) {
+        processExpiredHolds();
+        DemoWaitlistEntry entry = entries.stream()
+                .filter(e -> e.entryId == entryId && e.studentId.equals(studentId))
+                .findFirst().orElse(null);
+        if (entry == null) {
+            return ActionResult.fail("找不到此候補紀錄。");
+        }
+        if (!entry.isActive()) {
+            return ActionResult.fail("此候補目前狀態為「" + entry.status.label + "」，無法取消。");
+        }
+        // C21：候補等待或保留期間都可以取消
+        if (entry.status == EntryStatus.HOLD_OFFERED) {
+            holds.stream().filter(h -> h.entry == entry && h.isPending(now()))
+                    .forEach(h -> h.state = HoldState.CANCELLED);
+            // 釋出的座位要交給下一位候補者（C10 / C22）屬於組員 D 的候補處理程式，DEMO 不處理。
+        }
+        entry.status = EntryStatus.CANCELLED;
+        return ActionResult.ok("已取消候補。");
+    }
+
+    @Override
+    public List<NotificationView> getNotifications(String studentId) {
+        processExpiredHolds();
+        LocalDateTime now = now();
+        return notifications.stream()
+                .filter(n -> n.studentId.equals(studentId))
+                .sorted(Comparator.comparing((DemoNotification n) -> n.createdAt).reversed())
+                .map(n -> {
+                    DemoHold h = n.hold;
+                    boolean actionable = h != null && h.isPending(now);
+                    return new NotificationView(n.id, n.createdAt, n.title, n.message,
+                            h == null ? null : h.holdId,
+                            h == null ? null : h.entry.entryId,
+                            h == null ? null : h.seatLabel,
+                            h == null ? null : h.expirationTime,
+                            actionable);
+                })
+                .toList();
+    }
+
+    @Override
+    public ActionResult acceptWaitlistOffer(String studentId, long holdId) {
+        processExpiredHolds();
+        LocalDateTime now = now();
+        DemoHold hold = holds.stream()
+                .filter(h -> h.holdId == holdId && h.entry.studentId.equals(studentId))
+                .findFirst().orElse(null);
+        if (hold == null) {
+            return ActionResult.fail("找不到此候補保留。");
+        }
+        if (hold.state != HoldState.PENDING) {
+            return ActionResult.fail("此保留已" + hold.state.label + "，無法確認。");
+        }
+        // C09：15 分鐘確認期限。
+        // [待決 §7.3] 剛好在期限當下按下確認是否有效尚未決定；目前寫法：到達期限即視為逾時。
+        if (!now.isBefore(hold.expirationTime)) {
+            hold.state = HoldState.EXPIRED;
+            hold.entry.status = EntryStatus.HOLD_EXPIRED;
+            return ActionResult.fail("已超過確認期限（" + fmt(hold.expirationTime) + "），保留已失效。");
+        }
+        DemoWaitlistEntry e = hold.entry;
+        // C29：確認候補時須重新檢查資格
+        boolean overlap = reservations.stream()
+                .anyMatch(r -> r.studentId.equals(studentId) && r.active
+                        && r.date.equals(e.date) && r.slotNo == e.slotNo);
+        if (overlap) {
+            return ActionResult.fail("您在此時段已有其他有效預約，無法確認（C27）。");
+        }
+        long activeCount = reservations.stream()
+                .filter(r -> r.studentId.equals(studentId) && r.active
+                        && now.isBefore(r.date.atTime(slot(r.slotNo).end())))
+                .count();
+        if (activeCount >= MAX_ACTIVE_RESERVATIONS) {
+            return ActionResult.fail("您已持有 " + MAX_ACTIVE_RESERVATIONS + " 筆有效預約，無法再確認候補（C18）。");
+        }
+        // [待決 §7.2] 確認時資格不符的候補紀錄應保留、暫停或失效尚未決定；目前保持原狀，讓學生自行處理。
+
+        // C13 / C16 / C17：報到期限 = 確認時間 + 10 分鐘，且不超過時段結束時間
+        LocalDateTime slotEnd = e.date.atTime(slot(e.slotNo).end());
+        LocalDateTime checkInDeadline = now.plus(WAITLIST_CHECK_IN_WINDOW);
+        if (checkInDeadline.isAfter(slotEnd)) {
+            checkInDeadline = slotEnd;
+        }
+        hold.state = HoldState.ACCEPTED;
+        e.status = EntryStatus.CONFIRMED;
+        reservations.add(new DemoReservation(nextReservationId++, studentId, e.roomId, e.date, e.slotNo,
+                hold.seatLabel, checkInDeadline));
+        addNotification(studentId, null, "候補確認成功",
+                room(e.roomId).name() + " 座位 " + hold.seatLabel + "（" + e.date + " Slot " + e.slotNo + "）已轉為預約。\n"
+                        + "請於 " + fmt(checkInDeadline) + " 前完成報到。");
+        return ActionResult.ok("候補確認成功！\n座位：" + room(e.roomId).name() + " " + hold.seatLabel
+                + "\n請於 " + fmt(checkInDeadline) + " 前完成報到（C16：確認後 10 分鐘內）。");
+    }
+
+    // =====================================================================
+    // DemoControls（只供展示用）
+    // =====================================================================
+
+    @Override
+    public String simulateSeatRelease(String roomId, LocalDate date, int slotNo) {
+        processExpiredHolds();
+        LocalDateTime now = now();
+        LocalDateTime slotEnd = date.atTime(slot(slotNo).end());
+        // C30：建立新候補保留時，距離時段結束至少需剩餘 25 分鐘
+        if (Duration.between(now, slotEnd).compareTo(MIN_REMAINING_FOR_NEW_HOLD) < 0) {
+            return "距離時段結束不足 25 分鐘，不建立新的候補保留（C30）。";
+        }
+        Optional<DemoWaitlistEntry> first = entries.stream()
+                .filter(e -> e.status == EntryStatus.WAITING && e.roomId.equals(roomId)
+                        && e.date.equals(date) && e.slotNo == slotNo)
+                .min(WAITLIST_ORDER);
+        if (first.isEmpty()) {
+            return "此時段沒有等待中的候補者。";
+        }
+        // 釋出一個被佔用的座位，保留給第一順位候補者（C32 排序）
+        DemoReservation released = reservations.stream()
+                .filter(r -> r.active && r.roomId.equals(roomId) && r.date.equals(date) && r.slotNo == slotNo
+                        && r.studentId.startsWith("demo-occupant"))
+                .findFirst().orElse(null);
+        if (released == null) {
+            return "沒有可模擬釋出的座位。";
+        }
+        released.active = false;
+        DemoHold hold = createHold(first.get(), released.seatLabel);
+        return "已模擬釋出座位 " + hold.seatLabel + "，保留給學生 " + first.get().studentId + "。";
+    }
+
+    // =====================================================================
+    // 內部處理
+    // =====================================================================
+
+    /** C32：依登記時間排序，相同時間依唯一編號。 */
+    private static final Comparator<DemoWaitlistEntry> WAITLIST_ORDER =
+            Comparator.comparing((DemoWaitlistEntry e) -> e.registeredAt).thenComparingLong(e -> e.entryId);
+
+    private int positionOf(DemoWaitlistEntry target) {
+        List<DemoWaitlistEntry> queue = entries.stream()
+                .filter(e -> e.status == EntryStatus.WAITING && e.roomId.equals(target.roomId)
+                        && e.date.equals(target.date) && e.slotNo == target.slotNo)
+                .sorted(WAITLIST_ORDER)
+                .toList();
+        return queue.indexOf(target) + 1;
+    }
+
+    /** 將已過確認期限的保留標記為逾時。遞補下一位（C10）屬於組員 D 的範圍，DEMO 不處理。 */
+    private void processExpiredHolds() {
+        LocalDateTime now = now();
+        for (DemoHold h : holds) {
+            if (h.state == HoldState.PENDING && !now.isBefore(h.expirationTime)) {
+                h.state = HoldState.EXPIRED;
+                h.entry.status = EntryStatus.HOLD_EXPIRED;
+            }
+        }
+    }
+
+    private DemoHold createHold(DemoWaitlistEntry entry, String seatLabel) {
+        LocalDateTime start = now();
+        DemoHold hold = new DemoHold(nextHoldId++, entry, seatLabel, start, start.plus(HOLD_CONFIRM_WINDOW));
+        holds.add(hold);
+        entry.status = EntryStatus.HOLD_OFFERED;
+        addNotification(entry.studentId, hold, "候補座位保留通知",
+                "您候補的 " + room(entry.roomId).name() + "（" + entry.date + " Slot " + entry.slotNo + "）有座位釋出。\n"
+                        + "系統已為您暫時保留座位 " + seatLabel + "，請於 " + fmt(hold.expirationTime)
+                        + " 前確認（15 分鐘內），逾時將提供給下一位候補者。");
+        return hold;
+    }
+
+    private void addNotification(String studentId, DemoHold hold, String title, String message) {
+        notifications.add(new DemoNotification(nextNotificationId++, studentId, now(), title, message, hold));
+    }
+
+    private StudyRoomView room(String roomId) {
+        return rooms.stream().filter(r -> r.roomId().equals(roomId)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown room: " + roomId));
+    }
+
+    private TimeSlotView slot(int slotNo) {
+        return slots.get(slotNo - 1);
+    }
+
+    private static String fmt(LocalDateTime t) {
+        return String.format("%02d/%02d %02d:%02d", t.getMonthValue(), t.getDayOfMonth(), t.getHour(), t.getMinute());
+    }
+
+    // =====================================================================
+    // DEMO ONLY 假資料
+    // =====================================================================
+
+    private void seedDemoData() {
+        // TEST ONLY 測試帳號：僅存雜湊值；明文密碼只寫在 docs/member-A-ui.md 供組員測試
+        addAccount("s001", "測試學生甲", Role.STUDENT, "test123");
+        addAccount("s002", "測試學生乙", Role.STUDENT, "test123");
+        addAccount("admin", "測試管理員", Role.ADMIN, "admin123");
+
+        LocalDate today = LocalDate.now(clock);
+        LocalDate tomorrow = today.plusDays(1);
+
+        // 明天 Study Room A Slot 3 坐滿 → 可示範候補登記
+        fillRoom("A", tomorrow, 3);
+        // 明天 Study Room B Slot 5 坐滿
+        fillRoom("B", tomorrow, 5);
+
+        // s001 在明天 Slot 4 有一筆有效預約 → 可示範 C27 重疊檢查
+        reservations.add(new DemoReservation(nextReservationId++, "s001", "C", tomorrow, 4, "C-07",
+                tomorrow.atTime(slot(4).start()).plusMinutes(15)));
+
+        // 找一個距離結束至少 25 分鐘的時段，建立一筆候補保留給 s001 → 可示範通知與確認
+        LocalDateTime now = now();
+        LocalDate holdDate = today;
+        int holdSlot = -1;
+        for (TimeSlotView s : slots) {
+            if (Duration.between(now, today.atTime(s.end())).compareTo(MIN_REMAINING_FOR_NEW_HOLD) >= 0) {
+                holdSlot = s.slotNo();
+                break;
+            }
+        }
+        if (holdSlot == -1) {
+            holdDate = tomorrow;
+            holdSlot = 1;
+        }
+        fillRoom("A", holdDate, holdSlot);
+        DemoWaitlistEntry s001Entry = new DemoWaitlistEntry(nextEntryId++, "s001", "A", holdDate, holdSlot,
+                now.minusMinutes(40));
+        DemoWaitlistEntry s002Entry = new DemoWaitlistEntry(nextEntryId++, "s002", "A", holdDate, holdSlot,
+                now.minusMinutes(30));
+        entries.add(s001Entry);
+        entries.add(s002Entry);
+        DemoReservation released = reservations.stream()
+                .filter(r -> r.roomId.equals("A") && r.date.equals(s001Entry.date) && r.slotNo == s001Entry.slotNo)
+                .findFirst().orElseThrow();
+        released.active = false;
+        createHold(s001Entry, released.seatLabel);
+    }
+
+    private void fillRoom(String roomId, LocalDate date, int slotNo) {
+        StudyRoomView room = room(roomId);
+        for (int i = 1; i <= room.seatCount(); i++) {
+            String seat = String.format("%s-%02d", roomId, i);
+            reservations.add(new DemoReservation(nextReservationId++, "demo-occupant-" + i, roomId, date, slotNo,
+                    seat, date.atTime(slot(slotNo).start()).plusMinutes(15)));
+        }
+    }
+
+    private void addAccount(String account, String name, Role role, String rawPassword) {
+        String salt = account + "-demo-salt";
+        char[] pw = rawPassword.toCharArray();
+        accounts.put(account, new DemoAccount(account, name, role, salt, hash(salt, pw)));
+        Arrays.fill(pw, '\0');
+    }
+
+    private static String hash(String salt, char[] password) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            md.update(salt.getBytes(StandardCharsets.UTF_8));
+            md.update(new String(password).getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(md.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // ===== 內部資料（DEMO ONLY，非正式類別設計）=====
+
+    private record DemoAccount(String userId, String displayName, Role role, String salt, String passwordHash) { }
+
+    private enum EntryStatus {
+        WAITING("候補等待中"), HOLD_OFFERED("已保留座位，待確認"), CONFIRMED("已確認，轉為預約"),
+        HOLD_EXPIRED("保留逾時"), CANCELLED("已取消");
+
+        final String label;
+
+        EntryStatus(String label) { this.label = label; }
+    }
+
+    private enum HoldState {
+        PENDING("等待確認"), ACCEPTED("確認"), EXPIRED("逾時"), CANCELLED("取消");
+
+        final String label;
+
+        HoldState(String label) { this.label = label; }
+    }
+
+    private static final class DemoWaitlistEntry {
+        final long entryId;
+        final String studentId;
+        final String roomId;
+        final LocalDate date;
+        final int slotNo;
+        final LocalDateTime registeredAt;
+        EntryStatus status = EntryStatus.WAITING;
+
+        DemoWaitlistEntry(long entryId, String studentId, String roomId, LocalDate date, int slotNo,
+                          LocalDateTime registeredAt) {
+            this.entryId = entryId;
+            this.studentId = studentId;
+            this.roomId = roomId;
+            this.date = date;
+            this.slotNo = slotNo;
+            this.registeredAt = registeredAt;
+        }
+
+        boolean isActive() {
+            return status == EntryStatus.WAITING || status == EntryStatus.HOLD_OFFERED;
+        }
+    }
+
+    private static final class DemoHold {
+        final long holdId;
+        final DemoWaitlistEntry entry;
+        final String seatLabel;
+        final LocalDateTime holdStartTime;
+        final LocalDateTime expirationTime;
+        HoldState state = HoldState.PENDING;
+
+        DemoHold(long holdId, DemoWaitlistEntry entry, String seatLabel, LocalDateTime holdStartTime,
+                 LocalDateTime expirationTime) {
+            this.holdId = holdId;
+            this.entry = entry;
+            this.seatLabel = seatLabel;
+            this.holdStartTime = holdStartTime;
+            this.expirationTime = expirationTime;
+        }
+
+        boolean isPending(LocalDateTime now) {
+            return state == HoldState.PENDING && now.isBefore(expirationTime);
+        }
+    }
+
+    private static final class DemoReservation {
+        final long id;
+        final String studentId;
+        final String roomId;
+        final LocalDate date;
+        final int slotNo;
+        final String seatLabel;
+        final LocalDateTime checkInDeadline;
+        boolean active = true;
+
+        DemoReservation(long id, String studentId, String roomId, LocalDate date, int slotNo, String seatLabel,
+                        LocalDateTime checkInDeadline) {
+            this.id = id;
+            this.studentId = studentId;
+            this.roomId = roomId;
+            this.date = date;
+            this.slotNo = slotNo;
+            this.seatLabel = seatLabel;
+            this.checkInDeadline = checkInDeadline;
+        }
+    }
+
+    private record DemoNotification(long id, String studentId, LocalDateTime createdAt, String title,
+                                    String message, DemoHold hold) { }
+}

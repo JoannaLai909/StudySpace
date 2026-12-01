@@ -1,0 +1,238 @@
+package studyspace.ui;
+
+import studyspace.ui.port.WaitlistService;
+import studyspace.ui.port.WaitlistService.ActionResult;
+import studyspace.ui.port.WaitlistService.StudyRoomView;
+import studyspace.ui.port.WaitlistService.TimeSlotView;
+import studyspace.ui.port.WaitlistService.WaitlistEntryView;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 候補登記畫面（組員 A）。
+ *
+ * <p>C08：候補以「自習室＋日期＋時段」為單位，不指定座位。
+ * 上半部登記新候補，下半部顯示自己的候補紀錄與順位（C32），並可取消（C21）。
+ */
+public final class WaitlistPanel extends JPanel {
+
+    /**
+     * DEMO ONLY — 日期下拉選單顯示的天數。
+     * [待決 README §7.1] 可以提前幾天預約／候補尚未決定，決議後修改此值。
+     */
+    private static final int DEMO_DATE_RANGE_DAYS = 7;
+
+    private static final DateTimeFormatter DATE_LABEL = DateTimeFormatter.ofPattern("yyyy-MM-dd (E)");
+
+    /** 目前在表單中選擇的自習室、日期、時段。 */
+    public record Selection(String roomId, LocalDate date, int slotNo) { }
+
+    private final WaitlistService service;
+    private final String studentId;
+    private final Runnable onDataChanged;
+
+    private final JComboBox<DateOption> dateBox = new JComboBox<>();
+    private final JComboBox<StudyRoomView> roomBox = new JComboBox<>();
+    private final JComboBox<TimeSlotView> slotBox = new JComboBox<>();
+    private final JLabel availabilityLabel = new JLabel(" ");
+    private final JButton registerButton = UiStyle.primary("登記候補");
+
+    private final DefaultTableModel tableModel = new DefaultTableModel(
+            new Object[]{"編號", "自習室", "日期", "時段", "登記時間", "候補順位", "狀態"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+    private final JTable table = new JTable(tableModel);
+    private final JButton cancelButton = new JButton("取消選取的候補");
+    private List<WaitlistEntryView> currentEntries = new ArrayList<>();
+
+    public WaitlistPanel(WaitlistService service, String studentId, Runnable onDataChanged) {
+        super(new BorderLayout(0, 12));
+        this.service = service;
+        this.studentId = studentId;
+        this.onDataChanged = onDataChanged;
+        setBorder(UiStyle.padding(12));
+
+        add(buildForm(), BorderLayout.NORTH);
+        add(buildTable(), BorderLayout.CENTER);
+
+        LocalDate today = service.now().toLocalDate();
+        for (int i = 0; i < DEMO_DATE_RANGE_DAYS; i++) {
+            dateBox.addItem(new DateOption(today.plusDays(i)));
+        }
+        service.getStudyRooms().forEach(roomBox::addItem);
+        service.getTimeSlots().forEach(slotBox::addItem);
+        if (dateBox.getItemCount() > 1) {
+            dateBox.setSelectedIndex(1); // 預設明天
+        }
+
+        dateBox.addActionListener(e -> updateAvailability());
+        roomBox.addActionListener(e -> updateAvailability());
+        slotBox.addActionListener(e -> updateAvailability());
+        registerButton.addActionListener(e -> register());
+        cancelButton.addActionListener(e -> cancelSelected());
+        updateAvailability();
+    }
+
+    private JPanel buildForm() {
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBorder(BorderFactory.createTitledBorder("登記候補（不指定座位）"));
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(6, 8, 6, 8);
+        c.anchor = GridBagConstraints.WEST;
+
+        c.gridx = 0; c.gridy = 0; form.add(new JLabel("日期"), c);
+        c.gridx = 1; form.add(dateBox, c);
+        c.gridx = 2; form.add(new JLabel("自習室"), c);
+        c.gridx = 3; form.add(roomBox, c);
+        c.gridx = 4; form.add(new JLabel("時段"), c);
+        c.gridx = 5; form.add(slotBox, c);
+
+        c.gridx = 0; c.gridy = 1; c.gridwidth = 5;
+        form.add(availabilityLabel, c);
+        c.gridx = 5; c.gridwidth = 1; c.anchor = GridBagConstraints.EAST;
+        form.add(registerButton, c);
+
+        c.gridx = 0; c.gridy = 2; c.gridwidth = 6; c.anchor = GridBagConstraints.WEST;
+        form.add(UiStyle.demoTag("DEMO ONLY：日期範圍暫定 " + DEMO_DATE_RANGE_DAYS
+                + " 天（可提前幾天候補尚待組員決定，README §7.1）"), c);
+        return form;
+    }
+
+    private JPanel buildTable() {
+        JPanel panel = new JPanel(new BorderLayout(0, 6));
+        panel.setBorder(BorderFactory.createTitledBorder("我的候補紀錄"));
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setRowHeight(26);
+        table.getTableHeader().setReorderingAllowed(false);
+        int[] widths = {45, 110, 150, 150, 95, 75, 170};
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+        table.getSelectionModel().addListSelectionListener(e -> updateCancelButton());
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.add(UiStyle.hint("候補順位依登記時間排序（C32）；等待中或保留期間都可以取消（C21）"));
+        actions.add(cancelButton);
+        panel.add(actions, BorderLayout.SOUTH);
+        return panel;
+    }
+
+    /** 重新讀取候補紀錄與座位狀態。 */
+    public void refresh() {
+        updateAvailability();
+        currentEntries = service.getMyWaitlistEntries(studentId);
+        tableModel.setRowCount(0);
+        for (WaitlistEntryView e : currentEntries) {
+            tableModel.addRow(new Object[]{
+                    e.entryId(),
+                    e.roomName(),
+                    DATE_LABEL.format(e.date()),
+                    e.slot().toString(),
+                    UiStyle.fmt(e.registeredAt()),
+                    e.position() == null ? "—" : "第 " + e.position() + " 位",
+                    e.statusText()
+            });
+        }
+        updateCancelButton();
+    }
+
+    public Selection currentSelection() {
+        DateOption d = (DateOption) dateBox.getSelectedItem();
+        StudyRoomView r = (StudyRoomView) roomBox.getSelectedItem();
+        TimeSlotView s = (TimeSlotView) slotBox.getSelectedItem();
+        return new Selection(r.roomId(), d.date(), s.slotNo());
+    }
+
+    private void updateAvailability() {
+        if (dateBox.getSelectedItem() == null || roomBox.getSelectedItem() == null
+                || slotBox.getSelectedItem() == null) {
+            return;
+        }
+        Selection s = currentSelection();
+        int available = service.getAvailableSeatCount(s.roomId(), s.date(), s.slotNo());
+        if (available > 0) {
+            availabilityLabel.setText("目前尚有 " + available + " 個可預約座位，請直接預約，不需候補。");
+            availabilityLabel.setForeground(UiStyle.SUCCESS);
+            registerButton.setEnabled(false);
+        } else {
+            availabilityLabel.setText("此時段已無可預約座位，可以登記候補。");
+            availabilityLabel.setForeground(UiStyle.DANGER);
+            registerButton.setEnabled(true);
+        }
+    }
+
+    private void register() {
+        Selection s = currentSelection();
+        int ok = JOptionPane.showConfirmDialog(this,
+                "確定要登記候補嗎？\n\n自習室：" + roomBox.getSelectedItem()
+                        + "\n日期：" + DATE_LABEL.format(s.date())
+                        + "\n時段：" + slotBox.getSelectedItem()
+                        + "\n\n候補不指定座位；取得保留後須於 15 分鐘內確認。",
+                "確認登記候補", JOptionPane.OK_CANCEL_OPTION);
+        if (ok != JOptionPane.OK_OPTION) {
+            return;
+        }
+        // 介面只是第一層檢查，真正的資格與衝突檢查在服務端重新執行
+        ActionResult result = service.registerWaitlist(studentId, s.roomId(), s.date(), s.slotNo());
+        showResult(result, "登記候補");
+        onDataChanged.run();
+    }
+
+    private void cancelSelected() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        WaitlistEntryView entry = currentEntries.get(table.convertRowIndexToModel(row));
+        int ok = JOptionPane.showConfirmDialog(this,
+                "確定要取消這筆候補嗎？\n" + entry.roomName() + "  " + entry.date() + "  " + entry.slot()
+                        + "\n\n取消後若要再候補，需重新登記並重新排序。",
+                "取消候補", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (ok != JOptionPane.YES_OPTION) {
+            return;
+        }
+        showResult(service.cancelWaitlist(studentId, entry.entryId()), "取消候補");
+        onDataChanged.run();
+    }
+
+    private void updateCancelButton() {
+        int row = table.getSelectedRow();
+        cancelButton.setEnabled(row >= 0 && row < currentEntries.size()
+                && currentEntries.get(table.convertRowIndexToModel(row)).cancellable());
+    }
+
+    private void showResult(ActionResult result, String title) {
+        JOptionPane.showMessageDialog(this, result.message(), title,
+                result.success() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+    }
+
+    /** 日期下拉選單的選項。 */
+    private record DateOption(LocalDate date) {
+        @Override
+        public String toString() {
+            return DATE_LABEL.format(date);
+        }
+    }
+}
