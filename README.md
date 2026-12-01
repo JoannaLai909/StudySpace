@@ -6,7 +6,7 @@
 
 系統分析設計期末專題｜五人協作開發
 
-> **Project Rules v3.4 — 2026/12/01**
+> **Project Rules v3.5 — 2026/12/02**
 >
 > 本 README 為五位組員的共同規則與專案協作文件。
 >
@@ -509,7 +509,36 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | 預約時取消同時段候補（C43） | 不另設 Use Case，屬於 `Make Reservation` 流程中的條件步驟 |
 
 > include 箭頭由 `Make Reservation` 指向被包含的用例；extend 箭頭由 `Join Waitlist` 指向 `Make Reservation`。
-> 核心用例以外的用例（管理員功能、報到、取消預約、候補確認等）由組員 A 於 Use Case Diagram 完成後補充。
+
+#### 9.2 Use Case 名稱清單（v3.5，各 UML 圖與程式請使用相同名稱）
+
+系統名稱（系統框標題）：`StudySpace System`
+
+| Use Case | 中文 | Actor | 關係 | 相關規則 |
+|---|---|---|---|---|
+| `Make Reservation` | 預約座位 | Student | **核心用例**；«include» `Log In`、«include» `Search Seats` | C03、C18、C27、C35–C40、C43 |
+| `Log In` | 登入 | Student、Admin | 被 `Make Reservation` include | C50、C53 |
+| `Search Seats` | 查詢座位 | Student | 被 `Make Reservation` include；Student 也可直接使用 | C01、C24、C25、C36 |
+| `Join Waitlist` | 登記候補 | Student | «extend» `Make Reservation` `{no available seat}`；Student 也可直接使用 | C07、C08、C20、C32、C35、C39、C52 |
+| `View Waitlist Status` | 查看候補狀態 | Student | — | C32 |
+| `View Notification` | 查看通知 | Student | — | C11 |
+| `Accept Waitlist Offer` | 確認候補座位 | Student | — | C09、C13、C16、C17、C29、C42、C45 |
+| `Cancel Waitlist Entry` | 取消候補 | Student | — | C21 |
+| `Check In` | 報到 | Student | — | C04、C15、C16、C37、C54 |
+| `View Reservation Record` | 查看預約紀錄 | Student | — | C28 |
+| `Cancel Reservation` | 取消預約 | Student、Admin | «include» `Release Seat` | C19、C48 |
+| `Record Admin Action` | 記錄管理員操作 | （系統） | «extend» `Cancel Reservation` `{cancelled by Admin}` | C33、C51 |
+| `Release Seat` | 釋出座位 | （系統） | 被 `Cancel Reservation` include | C06、C22、C31 |
+| `Create Temporary Seat Hold` | 建立暫時保留座位 | （系統） | «extend» `Release Seat` `{eligible waitlist entry}`；«include» `Send Notification` | C09、C10、C14、C22、C29、C30、C42 |
+| `Send Notification` | 發送系統通知 | （系統） | 被 `Create Temporary Seat Hold` include | C11、C51 |
+| `Manage Seats` | 管理座位 | Admin | — | C23、C34、C49 |
+| `View All Reservations` | 查看所有預約 | Admin | — | C23 |
+| `Manage Student Accounts` | 管理學生帳號 | Admin | — | C23、C50、C53 |
+
+> 「（系統）」表示沒有 Actor 直接使用，由其他用例 include 或 extend。
+> 箭頭方向：include 由基本用例指向被包含的用例；extend 由延伸用例指向基本用例。
+> 未畫在圖上、由時間或管理員操作觸發的座位釋出（逾時未報到 C15、候補保留逾時 C10、帳號停用 C53）於 Activity Diagram 與 UCD 說明。
+> 名稱若需修改，依 §18 規則修改程序處理，並通知各 UML 負責人。
 
 正式分析內容由組員自行設計及完成。
 
@@ -886,6 +915,7 @@ java -cp out studyspace.Main
 | v3.2 | 2026/12/01 | 新增 C41–C51，§7 待確認事項全部決議：無結束使用功能、資格不符候補失效、預約自動取消同時段候補、保留歷史紀錄、期限當下即逾時、時間精確到秒、時段結束一律失效、管理員取消與停用座位規則、帳號管理範圍、取消原因必填 |
 | v3.3 | 2026/12/01 | 新增 §9.1：確定核心用例 Make Reservation 的 Use Case 關係（include Log In、include Search Seats、Join Waitlist extend {no available seat}） |
 | v3.4 | 2026/12/01 | 新增 C52–C54（候補上限 3 筆、停用帳號處理、報到方式）；§7 新增座位編號格式交由組員 C 決定；§13 補充新規則測試；§17 補上目前的執行方式 |
+| v3.5 | 2026/12/02 | 新增 §9.2 Use Case 名稱清單（18 個用例、Actor、include／extend 關係及相關規則） |
 
 ### 規則修改程序
 
