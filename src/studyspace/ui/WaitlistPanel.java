@@ -41,7 +41,7 @@ import java.util.List;
  */
 public final class WaitlistPanel extends JPanel {
 
-    /** 組內決議（2026-12-01）：日期選單顯示今天起 7 天（含當天）。 */
+    /** C36：日期選單顯示今天起 7 天（含當天）。 */
     private static final int DATE_RANGE_DAYS = WaitlistService.BOOKING_WINDOW_DAYS;
 
     private static final DateTimeFormatter DATE_LABEL = DateTimeFormatter.ofPattern("yyyy-MM-dd (E)");
@@ -255,7 +255,7 @@ public final class WaitlistPanel extends JPanel {
         }
         Selection s = currentSelection();
         TimeSlotView slot = (TimeSlotView) slotBox.getSelectedItem();
-        // 組內決議：時段開始後不可登記候補（介面先擋，服務端也會再檢查）
+        // C35：時段開始後不可登記候補（介面先擋，服務端也會再檢查）
         if (!service.now().isBefore(s.date().atTime(slot.start()))) {
             availabilityPill.setText("● 此時段已經開始，無法登記候補");
             availabilityPill.setColors(new Color(0xF3F4F6), UiStyle.MUTED);
@@ -264,7 +264,7 @@ public final class WaitlistPanel extends JPanel {
         }
         int available = service.getAvailableSeatCount(s.roomId(), s.date(), s.slotNo());
         if (available > 0) {
-            // 組內決議：不論是否額滿都可以登記候補
+            // C39：不須等到額滿即可登記候補
             availabilityPill.setText("● 尚有 " + available + " 個可預約座位（可直接預約，也可登記候補）");
             availabilityPill.setColors(UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
             registerButton.setEnabled(true);

@@ -26,7 +26,7 @@ import java.util.Optional;
  * <p>正式版本會由組員 C 的類別與 SQLite 存取、組員 D 的候補分配邏輯取代。
  * 本類別中的資料與流程不代表正式 Class Diagram 或 State-chart 設計。
  *
- * <p>已套用的已確認規則：C08、C09、C16、C17、C18、C20、C21、C24、C25、C27、C29、C30、C32。
+ * <p>已套用的已確認規則：C08、C09、C16、C17、C18、C20、C21、C24、C25、C27、C29、C30、C32、C35、C36、C39。
  * 碰到 README §7 仍待確認的事項時，以 {@code [待決]} 註解標出，並採用最保守、可輕易修改的寫法。
  */
 public final class DemoBackend implements AuthService, WaitlistService, DemoControls {
@@ -126,17 +126,17 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
     @Override
     public ActionResult registerWaitlist(String studentId, String roomId, LocalDate date, int slotNo) {
         processExpiredHolds(); // C26：操作時檢查逾時資料
-        // 組內決議（2026-12-01）：時段開始後不可預約，也不可登記候補
+        // C35：時段開始後不可預約，也不可登記候補
         LocalDateTime slotStart = date.atTime(slot(slotNo).start());
         if (!now().isBefore(slotStart)) {
             return ActionResult.fail("此時段已經開始，無法登記候補。");
         }
-        // 組內決議（2026-12-01）：只能預約或候補今天起 7 天內（含當天）的時段
+        // C36：只能預約或候補今天起 7 天內（含當天）的時段
         LocalDate today = now().toLocalDate();
         if (date.isBefore(today) || !date.isBefore(today.plusDays(BOOKING_WINDOW_DAYS))) {
             return ActionResult.fail("只能登記今天起 " + BOOKING_WINDOW_DAYS + " 天內的時段。");
         }
-        // 組內決議（2026-12-01）：不論是否額滿，學生都可以登記候補
+        // C39：不須等到額滿，學生都可以登記候補
         // C20：同一學生的候補時段不可重疊（固定 2 小時時段 → 同日同時段即重疊）
         boolean overlapWaitlist = entries.stream()
                 .anyMatch(e -> e.studentId.equals(studentId) && e.isActive()
