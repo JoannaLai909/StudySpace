@@ -24,7 +24,9 @@ import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.util.Arrays;
@@ -47,11 +49,13 @@ public final class LoginFrame extends JFrame {
         this.waitlistService = waitlistService;
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        JPanel root = new JPanel(new GridLayout(1, 2));
-        root.add(buildBrandPanel());
-        root.add(buildFormPanel());
+        JPanel root = new JPanel(new BorderLayout());
+        JComponent brand = buildBrandPanel();
+        brand.setPreferredSize(new Dimension(370, 0));
+        root.add(brand, BorderLayout.WEST);
+        root.add(buildFormPanel(), BorderLayout.CENTER);
         setContentPane(root);
-        setSize(860, 520);
+        setSize(940, 620);
         setResizable(false);
         setLocationRelativeTo(null);
     }
@@ -103,7 +107,7 @@ public final class LoginFrame extends JFrame {
     private JComponent buildFormPanel() {
         JPanel wrap = new JPanel(new BorderLayout());
         wrap.setBackground(UiStyle.SURFACE);
-        wrap.setBorder(BorderFactory.createEmptyBorder(56, 48, 32, 48));
+        wrap.setBorder(BorderFactory.createEmptyBorder(44, 40, 28, 40));
 
         JPanel form = UiStyle.clear(null);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
@@ -131,13 +135,73 @@ public final class LoginFrame extends JFrame {
         form.add(left(loginButton));
         wrap.add(form, BorderLayout.NORTH);
 
-        JPanel demo = new UiStyle.RoundPanel(new BorderLayout(0, 4), UiStyle.WARNING_SOFT, null, 12);
-        demo.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
-        demo.add(UiStyle.label("TEST ONLY 測試帳號", Font.BOLD, 12, UiStyle.WARNING), BorderLayout.NORTH);
-        demo.add(UiStyle.label("<html>學生：s001 / test123、s002 / test123<br>管理員：admin / admin123</html>",
-                Font.PLAIN, 12, UiStyle.WARNING), BorderLayout.CENTER);
-        wrap.add(demo, BorderLayout.SOUTH);
+        wrap.add(buildTestAccounts(), BorderLayout.SOUTH);
         return wrap;
+    }
+
+    /**
+     * TEST ONLY 測試帳號表：清楚列出角色、帳號、密碼，按「帶入」自動填入。
+     * 這些都是假資料，正式版本會移除。
+     */
+    private JComponent buildTestAccounts() {
+        JPanel box = new UiStyle.RoundPanel(new BorderLayout(0, 10), UiStyle.WARNING_SOFT, null, 12);
+        box.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+
+        JPanel head = UiStyle.clear(new BorderLayout(0, 2));
+        head.add(UiStyle.label("測試帳號（TEST ONLY，僅供展示）", Font.BOLD, 13, UiStyle.WARNING), BorderLayout.NORTH);
+        head.add(UiStyle.label("按「帶入」會自動填好帳號和密碼，再按「登入」即可", Font.PLAIN, 12, UiStyle.WARNING),
+                BorderLayout.SOUTH);
+        box.add(head, BorderLayout.NORTH);
+
+        JPanel table = UiStyle.clear(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.anchor = GridBagConstraints.WEST;
+        c.insets = new Insets(3, 0, 3, 14);
+
+        String[][] rows = {
+                {"學生甲", "s001", "test123", "有 1 筆座位保留待確認"},
+                {"學生乙", "s002", "test123", "一般學生"},
+                {"管理員", "admin", "admin123", "管理員畫面尚未整合"},
+        };
+        String[] headers = {"身分", "帳號", "密碼", "說明", ""};
+        for (int col = 0; col < headers.length; col++) {
+            c.gridx = col;
+            c.gridy = 0;
+            table.add(UiStyle.label(headers[col], Font.BOLD, 12, UiStyle.MUTED), c);
+        }
+        for (int r = 0; r < rows.length; r++) {
+            String[] row = rows[r];
+            c.gridy = r + 1;
+            c.gridx = 0; table.add(UiStyle.label(row[0], Font.BOLD, 13, UiStyle.TEXT), c);
+            c.gridx = 1; table.add(mono(row[1]), c);
+            c.gridx = 2; table.add(mono(row[2]), c);
+            c.gridx = 3; table.add(UiStyle.label(row[3], Font.PLAIN, 12, UiStyle.MUTED), c);
+            c.gridx = 4; c.insets = new Insets(3, 0, 3, 0);
+            JButton fill = UiStyle.secondary("帶入");
+            fill.setFont(UiStyle.font(Font.BOLD, 12));
+            fill.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+            fill.addActionListener(e -> {
+                accountField.setText(row[1]);
+                passwordField.setText(row[2]);
+                errorLabel.setText(" ");
+                getRootPane().getDefaultButton().requestFocusInWindow();
+            });
+            table.add(fill, c);
+            c.insets = new Insets(3, 0, 3, 14);
+        }
+        // 右側空白欄吃掉多餘寬度，讓表格靠左對齊
+        c.gridx = 5; c.gridy = 0; c.weightx = 1;
+        table.add(Box.createHorizontalGlue(), c);
+        box.add(table, BorderLayout.CENTER);
+        return box;
+    }
+
+    /** 帳號、密碼用等寬字型顯示，避免 0/O、1/l 看錯。 */
+    private static JLabel mono(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font(Font.MONOSPACED, Font.BOLD, 14));
+        l.setForeground(UiStyle.TEXT);
+        return l;
     }
 
     private JComponent styleInput(JTextField field) {
