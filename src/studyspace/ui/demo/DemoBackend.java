@@ -26,8 +26,8 @@ import java.util.Optional;
  * <p>正式版本會由組員 C 的類別與 SQLite 存取、組員 D 的候補分配邏輯取代。
  * 本類別中的資料與流程不代表正式 Class Diagram 或 State-chart 設計。
  *
- * <p>已套用的已確認規則：C08、C09、C16、C17、C18、C20、C21、C24、C25、C27、C29、C30、C32、C35、C36、C39。
- * 碰到 README §7 仍待確認的事項時，以 {@code [待決]} 註解標出，並採用最保守、可輕易修改的寫法。
+ * <p>已套用的已確認規則：C08、C09、C16、C17、C18、C20、C21、C24、C25、C27、C29、C30、C32、C35、C36、C39、
+ * C42、C44、C45、C46、C47。
  */
 public final class DemoBackend implements AuthService, WaitlistService, DemoControls {
 
@@ -125,7 +125,7 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
 
     @Override
     public ActionResult registerWaitlist(String studentId, String roomId, LocalDate date, int slotNo) {
-        processExpiredHolds(); // C26：操作時檢查逾時資料
+        processExpiredRecords(); // C26：操作時檢查逾時資料
         // C35：時段開始後不可預約，也不可登記候補
         LocalDateTime slotStart = date.atTime(slot(slotNo).start());
         if (!now().isBefore(slotStart)) {
@@ -160,7 +160,7 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
 
     @Override
     public List<WaitlistEntryView> getMyWaitlistEntries(String studentId) {
-        processExpiredHolds();
+        processExpiredRecords();
         return entries.stream()
                 .filter(e -> e.studentId.equals(studentId))
                 .sorted(Comparator.comparing((DemoWaitlistEntry e) -> e.date)
@@ -176,7 +176,7 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
 
     @Override
     public ActionResult cancelWaitlist(String studentId, long entryId) {
-        processExpiredHolds();
+        processExpiredRecords();
         DemoWaitlistEntry entry = entries.stream()
                 .filter(e -> e.entryId == entryId && e.studentId.equals(studentId))
                 .findFirst().orElse(null);
@@ -198,7 +198,7 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
 
     @Override
     public List<NotificationView> getNotifications(String studentId) {
-        processExpiredHolds();
+        processExpiredRecords();
         LocalDateTime now = now();
         return notifications.stream()
                 .filter(n -> n.studentId.equals(studentId))
@@ -218,7 +218,7 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
 
     @Override
     public ActionResult acceptWaitlistOffer(String studentId, long holdId) {
-        processExpiredHolds();
+        processExpiredRecords();
         LocalDateTime now = now();
         DemoHold hold = holds.stream()
                 .filter(h -> h.holdId == holdId && h.entry.studentId.equals(studentId))
@@ -229,8 +229,7 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
         if (hold.state != HoldState.PENDING) {
             return ActionResult.fail("此保留已" + hold.state.label + "，無法確認。");
         }
-        // C09：15 分鐘確認期限。
-        // [待決 §7.3] 剛好在期限當下按下確認是否有效尚未決定；目前寫法：到達期限即視為逾時。
+        // C09：15 分鐘確認期限；C45：到達期限的當下即視為逾時；C46：精確到秒
         if (!now.isBefore(hold.expirationTime)) {
             hold.state = HoldState.EXPIRED;
             hold.entry.status = EntryStatus.HOLD_EXPIRED;
@@ -238,20 +237,13 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
         }
         DemoWaitlistEntry e = hold.entry;
         // C29：確認候補時須重新檢查資格
-        boolean overlap = reservations.stream()
-                .anyMatch(r -> r.studentId.equals(studentId) && r.active
-                        && r.date.equals(e.date) && r.slotNo == e.slotNo);
-        if (overlap) {
-            return ActionResult.fail("您在此時段已有其他有效預約，無法確認（C27）。");
+        String reason = ineligibilityReason(studentId, e.date, e.slotNo);
+        if (reason != null) {
+            // C42：資格不符 → 該筆候補失效，座位依順位處理下一位（遞補由組員 D 實作，DEMO 不處理）
+            hold.state = HoldState.CANCELLED;
+            e.status = EntryStatus.INELIGIBLE;
+            return ActionResult.fail(reason + "\n依規定（C42），這筆候補已失效，座位將提供給下一位候補者。");
         }
-        long activeCount = reservations.stream()
-                .filter(r -> r.studentId.equals(studentId) && r.active
-                        && now.isBefore(r.date.atTime(slot(r.slotNo).end())))
-                .count();
-        if (activeCount >= MAX_ACTIVE_RESERVATIONS) {
-            return ActionResult.fail("您已持有 " + MAX_ACTIVE_RESERVATIONS + " 筆有效預約，無法再確認候補（C18）。");
-        }
-        // [待決 §7.2] 確認時資格不符的候補紀錄應保留、暫停或失效尚未決定；目前保持原狀，讓學生自行處理。
 
         // C13 / C16 / C17：報到期限 = 確認時間 + 10 分鐘，且不超過時段結束時間
         LocalDateTime slotEnd = e.date.atTime(slot(e.slotNo).end());
@@ -276,19 +268,29 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
 
     @Override
     public String simulateSeatRelease(String roomId, LocalDate date, int slotNo) {
-        processExpiredHolds();
+        processExpiredRecords();
         LocalDateTime now = now();
         LocalDateTime slotEnd = date.atTime(slot(slotNo).end());
         // C30：建立新候補保留時，距離時段結束至少需剩餘 25 分鐘
         if (Duration.between(now, slotEnd).compareTo(MIN_REMAINING_FOR_NEW_HOLD) < 0) {
             return "距離時段結束不足 25 分鐘，不建立新的候補保留（C30）。";
         }
-        Optional<DemoWaitlistEntry> first = entries.stream()
+        // C29 / C42：依順位找第一位資格符合的候補者；資格不符者的候補失效
+        List<DemoWaitlistEntry> queue = entries.stream()
                 .filter(e -> e.status == EntryStatus.WAITING && e.roomId.equals(roomId)
                         && e.date.equals(date) && e.slotNo == slotNo)
-                .min(WAITLIST_ORDER);
+                .sorted(WAITLIST_ORDER)
+                .toList();
+        Optional<DemoWaitlistEntry> first = Optional.empty();
+        for (DemoWaitlistEntry candidate : queue) {
+            if (ineligibilityReason(candidate.studentId, date, slotNo) == null) {
+                first = Optional.of(candidate);
+                break;
+            }
+            candidate.status = EntryStatus.INELIGIBLE;
+        }
         if (first.isEmpty()) {
-            return "此時段沒有等待中的候補者。";
+            return "此時段沒有資格符合的候補者。";
         }
         // 釋出一個被佔用的座位，保留給第一順位候補者（C32 排序）
         DemoReservation released = reservations.stream()
@@ -320,8 +322,15 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
         return queue.indexOf(target) + 1;
     }
 
-    /** 將已過確認期限的保留標記為逾時。遞補下一位（C10）屬於組員 D 的範圍，DEMO 不處理。 */
-    private void processExpiredHolds() {
+    /**
+     * C26：啟動、登入或操作時檢查逾時資料。
+     * <ul>
+     *   <li>已過確認期限的保留 → 逾時（C09、C45）</li>
+     *   <li>C47：時段結束時，未確認的保留與仍在等待的候補一律失效</li>
+     * </ul>
+     * 紀錄只改狀態、不刪除（C44）。遞補下一位（C10）屬於組員 D 的範圍，DEMO 不處理。
+     */
+    private void processExpiredRecords() {
         LocalDateTime now = now();
         for (DemoHold h : holds) {
             if (h.state == HoldState.PENDING && !now.isBefore(h.expirationTime)) {
@@ -329,6 +338,35 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
                 h.entry.status = EntryStatus.HOLD_EXPIRED;
             }
         }
+        for (DemoWaitlistEntry e : entries) {
+            if (e.isActive() && !now.isBefore(e.date.atTime(slot(e.slotNo).end()))) {
+                holds.stream().filter(h -> h.entry == e && h.state == HoldState.PENDING)
+                        .forEach(h -> h.state = HoldState.EXPIRED);
+                e.status = EntryStatus.SLOT_ENDED;
+            }
+        }
+    }
+
+    /**
+     * C29：檢查候補者是否符合資格。符合時回傳 null，否則回傳原因。
+     * 條件：此時段沒有其他有效預約（C27），且有效預約未達 3 筆（C18、C28、C38）。
+     */
+    private String ineligibilityReason(String studentId, LocalDate date, int slotNo) {
+        LocalDateTime now = now();
+        boolean overlap = reservations.stream()
+                .anyMatch(r -> r.studentId.equals(studentId) && r.active
+                        && r.date.equals(date) && r.slotNo == slotNo);
+        if (overlap) {
+            return "您在此時段已有其他有效預約（C27）。";
+        }
+        long activeCount = reservations.stream()
+                .filter(r -> r.studentId.equals(studentId) && r.active
+                        && now.isBefore(r.date.atTime(slot(r.slotNo).end())))
+                .count();
+        if (activeCount >= MAX_ACTIVE_RESERVATIONS) {
+            return "您已持有 " + MAX_ACTIVE_RESERVATIONS + " 筆有效預約（C18）。";
+        }
+        return null;
     }
 
     private DemoHold createHold(DemoWaitlistEntry entry, String seatLabel) {
@@ -446,7 +484,8 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
 
     private enum EntryStatus {
         WAITING("候補等待中"), HOLD_OFFERED("已保留座位，待確認"), CONFIRMED("已確認，轉為預約"),
-        HOLD_EXPIRED("保留逾時"), CANCELLED("已取消");
+        HOLD_EXPIRED("保留逾時"), CANCELLED("已取消"),
+        INELIGIBLE("資格不符，候補失效"), SLOT_ENDED("時段結束，候補失效");
 
         final String label;
 
