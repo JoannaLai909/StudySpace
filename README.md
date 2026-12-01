@@ -6,7 +6,7 @@
 
 系統分析設計期末專題｜五人協作開發
 
-> **Project Rules v3.2 — 2026/12/01**
+> **Project Rules v3.3 — 2026/12/01**
 >
 > 本 README 為五位組員的共同規則與專案協作文件。
 >
@@ -478,6 +478,20 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 **已選定核心用例：Make Reservation（預約座位）**（C40）。
 
+#### 9.1 核心用例相關的 Use Case 關係（v3.3 確定，後續 Activity / UCD 以此為準）
+
+| 項目 | 決定 |
+|---|---|
+| 核心用例 | `Make Reservation`（預約座位） |
+| 主要 Actor | `Student` |
+| 登入 | `Make Reservation` «include» `Log In` |
+| 查詢座位 | `Make Reservation` «include» `Search Seats`；`Student` 也可直接使用 `Search Seats`（只查不訂） |
+| 候補 | `Join Waitlist` «extend» `Make Reservation`，條件 `{no available seat}`；`Student` 也可直接使用 `Join Waitlist`（C39） |
+| 預約時取消同時段候補（C43） | 不另設 Use Case，屬於 `Make Reservation` 流程中的條件步驟 |
+
+> include 箭頭由 `Make Reservation` 指向被包含的用例；extend 箭頭由 `Join Waitlist` 指向 `Make Reservation`。
+> 核心用例以外的用例（管理員功能、報到、取消預約、候補確認等）由組員 A 於 Use Case Diagram 完成後補充。
+
 正式分析內容由組員自行設計及完成。
 
 ---
@@ -815,6 +829,7 @@ AI 不可代替組員完成：
 | v3.0 | 2026/12/01 | 修正 C12 為 25 分鐘，新增 C27–C34，完善資格檢查、候補順位及資料保留規則 |
 | v3.1 | 2026/12/01 | 新增 C35–C40：預約與候補只能在時段開始前、7 天內進行；不可提前報到；已報到預約計入上限；不必額滿即可候補；核心用例選定 Make Reservation |
 | v3.2 | 2026/12/01 | 新增 C41–C51，§7 待確認事項全部決議：無結束使用功能、資格不符候補失效、預約自動取消同時段候補、保留歷史紀錄、期限當下即逾時、時間精確到秒、時段結束一律失效、管理員取消與停用座位規則、帳號管理範圍、取消原因必填 |
+| v3.3 | 2026/12/01 | 新增 §9.1：確定核心用例 Make Reservation 的 Use Case 關係（include Log In、include Search Seats、Join Waitlist extend {no available seat}） |
 
 ### 規則修改程序
 
