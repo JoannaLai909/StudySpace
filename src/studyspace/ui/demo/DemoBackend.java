@@ -126,14 +126,17 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
     @Override
     public ActionResult registerWaitlist(String studentId, String roomId, LocalDate date, int slotNo) {
         processExpiredHolds(); // C26：操作時檢查逾時資料
-        LocalDateTime slotEnd = date.atTime(slot(slotNo).end());
-        if (!now().isBefore(slotEnd)) {
-            return ActionResult.fail("此時段已結束，無法登記候補。");
+        // 組內決議（2026-12-01）：時段開始後不可預約，也不可登記候補
+        LocalDateTime slotStart = date.atTime(slot(slotNo).start());
+        if (!now().isBefore(slotStart)) {
+            return ActionResult.fail("此時段已經開始，無法登記候補。");
         }
-        // README §5.4：指定自習室、日期及時段沒有可預約座位時，學生可以加入候補。
-        if (getAvailableSeatCount(roomId, date, slotNo) > 0) {
-            return ActionResult.fail("此時段仍有可預約座位，請直接預約，不需登記候補。");
+        // 組內決議（2026-12-01）：只能預約或候補今天起 7 天內（含當天）的時段
+        LocalDate today = now().toLocalDate();
+        if (date.isBefore(today) || !date.isBefore(today.plusDays(BOOKING_WINDOW_DAYS))) {
+            return ActionResult.fail("只能登記今天起 " + BOOKING_WINDOW_DAYS + " 天內的時段。");
         }
+        // 組內決議（2026-12-01）：不論是否額滿，學生都可以登記候補
         // C20：同一學生的候補時段不可重疊（固定 2 小時時段 → 同日同時段即重疊）
         boolean overlapWaitlist = entries.stream()
                 .anyMatch(e -> e.studentId.equals(studentId) && e.isActive()
@@ -148,7 +151,6 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
         if (overlapReservation) {
             return ActionResult.fail("您在 " + date + " Slot " + slotNo + " 已有有效預約，不可再登記重疊時段的候補（C27）。");
         }
-        // [待決 §7.1] 時段已開始後是否仍可登記候補、可提前幾天登記，尚未決定；目前不另外限制。
         DemoWaitlistEntry entry = new DemoWaitlistEntry(nextEntryId++, studentId, roomId, date, slotNo, now());
         entries.add(entry);
         int position = positionOf(entry);
@@ -395,10 +397,13 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
             holdSlot = 1;
         }
         fillRoom("A", holdDate, holdSlot);
+        // 候補只能在時段開始前登記 → 假資料的登記時間也要早於時段開始
+        LocalDateTime holdSlotStart = holdDate.atTime(slot(holdSlot).start());
+        LocalDateTime registeredBase = now.isBefore(holdSlotStart) ? now : holdSlotStart;
         DemoWaitlistEntry s001Entry = new DemoWaitlistEntry(nextEntryId++, "s001", "A", holdDate, holdSlot,
-                now.minusMinutes(40));
+                registeredBase.minusMinutes(40));
         DemoWaitlistEntry s002Entry = new DemoWaitlistEntry(nextEntryId++, "s002", "A", holdDate, holdSlot,
-                now.minusMinutes(30));
+                registeredBase.minusMinutes(30));
         entries.add(s001Entry);
         entries.add(s002Entry);
         DemoReservation released = reservations.stream()

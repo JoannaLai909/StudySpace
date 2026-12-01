@@ -14,6 +14,9 @@ import java.util.List;
  */
 public interface WaitlistService {
 
+    /** 組內決議（2026-12-01）：可預約或登記候補今天起幾天內（含當天）的時段。 */
+    int BOOKING_WINDOW_DAYS = 7;
+
     /** 自習室（StudyRoom）。 */
     record StudyRoomView(String roomId, String name, int seatCount) {
         @Override

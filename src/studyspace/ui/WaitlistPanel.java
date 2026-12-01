@@ -41,11 +41,8 @@ import java.util.List;
  */
 public final class WaitlistPanel extends JPanel {
 
-    /**
-     * DEMO ONLY — 日期下拉選單顯示的天數。
-     * [待決 README §7.1] 可以提前幾天預約／候補尚未決定，決議後修改此值。
-     */
-    private static final int DEMO_DATE_RANGE_DAYS = 7;
+    /** 組內決議（2026-12-01）：日期選單顯示今天起 7 天（含當天）。 */
+    private static final int DATE_RANGE_DAYS = WaitlistService.BOOKING_WINDOW_DAYS;
 
     private static final DateTimeFormatter DATE_LABEL = DateTimeFormatter.ofPattern("yyyy-MM-dd (E)");
     private static final int COL_STATUS = 6;
@@ -89,7 +86,7 @@ public final class WaitlistPanel extends JPanel {
         add(buildTable(), BorderLayout.CENTER);
 
         LocalDate today = service.now().toLocalDate();
-        for (int i = 0; i < DEMO_DATE_RANGE_DAYS; i++) {
+        for (int i = 0; i < DATE_RANGE_DAYS; i++) {
             dateBox.addItem(new DateOption(today.plusDays(i)));
         }
         service.getStudyRooms().forEach(roomBox::addItem);
@@ -109,7 +106,7 @@ public final class WaitlistPanel extends JPanel {
     private JComponent buildHeader() {
         JPanel header = UiStyle.clear(new BorderLayout(0, 4));
         header.add(UiStyle.title("候補登記"), BorderLayout.NORTH);
-        header.add(UiStyle.hint("座位已滿時，可依自習室、日期與時段登記候補；候補不指定座位，有座位釋出時依順位保留給您。"),
+        header.add(UiStyle.hint("依自習室、日期與時段登記候補（時段開始前皆可登記）；候補不指定座位，有座位釋出時依順位保留給您。"),
                 BorderLayout.SOUTH);
         return header;
     }
@@ -134,8 +131,7 @@ public final class WaitlistPanel extends JPanel {
 
         JPanel status = UiStyle.clear(new BorderLayout());
         status.add(availabilityPill, BorderLayout.WEST);
-        status.add(UiStyle.demoTag("DEMO ONLY：日期範圍暫定 " + DEMO_DATE_RANGE_DAYS + " 天（README §7.1 待決）"),
-                BorderLayout.EAST);
+        status.add(UiStyle.hint("可登記今天起 " + DATE_RANGE_DAYS + " 天內、尚未開始的時段"), BorderLayout.EAST);
         card.add(status, BorderLayout.SOUTH);
         return card;
     }
@@ -258,11 +254,20 @@ public final class WaitlistPanel extends JPanel {
             return;
         }
         Selection s = currentSelection();
+        TimeSlotView slot = (TimeSlotView) slotBox.getSelectedItem();
+        // 組內決議：時段開始後不可登記候補（介面先擋，服務端也會再檢查）
+        if (!service.now().isBefore(s.date().atTime(slot.start()))) {
+            availabilityPill.setText("● 此時段已經開始，無法登記候補");
+            availabilityPill.setColors(new Color(0xF3F4F6), UiStyle.MUTED);
+            registerButton.setEnabled(false);
+            return;
+        }
         int available = service.getAvailableSeatCount(s.roomId(), s.date(), s.slotNo());
         if (available > 0) {
-            availabilityPill.setText("● 尚有 " + available + " 個可預約座位，請直接預約，不需候補");
+            // 組內決議：不論是否額滿都可以登記候補
+            availabilityPill.setText("● 尚有 " + available + " 個可預約座位（可直接預約，也可登記候補）");
             availabilityPill.setColors(UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
-            registerButton.setEnabled(false);
+            registerButton.setEnabled(true);
         } else {
             availabilityPill.setText("● 此時段已額滿，可以登記候補");
             availabilityPill.setColors(UiStyle.DANGER_SOFT, UiStyle.DANGER);
@@ -272,8 +277,13 @@ public final class WaitlistPanel extends JPanel {
 
     private void register() {
         Selection s = currentSelection();
+        int available = service.getAvailableSeatCount(s.roomId(), s.date(), s.slotNo());
+        String seatNote = available > 0
+                ? "\n\n提醒：此時段目前仍有 " + available + " 個可預約座位，直接預約可以馬上取得座位；"
+                + "候補只有在有人取消或逾時時才會依順位保留座位給您。"
+                : "";
         int ok = JOptionPane.showConfirmDialog(this,
-                "確定要登記候補嗎？\n\n自習室：" + roomBox.getSelectedItem()
+                "確定要登記候補嗎？" + seatNote + "\n\n自習室：" + roomBox.getSelectedItem()
                         + "\n日期：" + DATE_LABEL.format(s.date())
                         + "\n時段：" + slotBox.getSelectedItem()
                         + "\n\n候補不指定座位；取得保留後須於 15 分鐘內確認。",
