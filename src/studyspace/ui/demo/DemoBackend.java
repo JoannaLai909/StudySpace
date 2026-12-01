@@ -27,7 +27,7 @@ import java.util.Optional;
  * 本類別中的資料與流程不代表正式 Class Diagram 或 State-chart 設計。
  *
  * <p>已套用的已確認規則：C08、C09、C16、C17、C18、C20、C21、C24、C25、C27、C29、C30、C32、C35、C36、C39、
- * C42、C44、C45、C46、C47。
+ * C42、C44、C45、C46、C47、C52、C53。
  */
 public final class DemoBackend implements AuthService, WaitlistService, DemoControls {
 
@@ -40,6 +40,8 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
     private static final Duration MIN_REMAINING_FOR_NEW_HOLD = Duration.ofMinutes(25);
     /** C18：每位學生最多持有的有效預約數。 */
     private static final int MAX_ACTIVE_RESERVATIONS = 3;
+    /** C52：每位學生同時最多持有的有效候補數。 */
+    private static final int MAX_ACTIVE_WAITLIST_ENTRIES = 3;
 
     private final Clock clock;
 
@@ -87,6 +89,10 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
         if (acc == null || !acc.passwordHash.equals(hash(acc.salt, password))) {
             // 不透露是帳號還是密碼錯誤
             return LoginResult.fail("帳號或密碼錯誤");
+        }
+        // C53：停用的帳號無法登入（密碼正確才告知已停用，避免洩漏帳號是否存在）
+        if (!acc.enabled) {
+            return LoginResult.fail("此帳號已停用，請洽管理員");
         }
         return LoginResult.ok(acc.userId, acc.displayName, acc.role);
     }
@@ -137,6 +143,11 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
             return ActionResult.fail("只能登記今天起 " + BOOKING_WINDOW_DAYS + " 天內的時段。");
         }
         // C39：不須等到額滿，學生都可以登記候補
+        // C52：每位學生同時最多 3 筆有效候補
+        long activeEntries = entries.stream().filter(e -> e.studentId.equals(studentId) && e.isActive()).count();
+        if (activeEntries >= MAX_ACTIVE_WAITLIST_ENTRIES) {
+            return ActionResult.fail("您已有 " + MAX_ACTIVE_WAITLIST_ENTRIES + " 筆有效候補，已達上限（C52）。");
+        }
         // C20：同一學生的候補時段不可重疊（固定 2 小時時段 → 同日同時段即重疊）
         boolean overlapWaitlist = entries.stream()
                 .anyMatch(e -> e.studentId.equals(studentId) && e.isActive()
@@ -407,6 +418,8 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
         addAccount("s001", "測試學生甲", Role.STUDENT, "test123");
         addAccount("s002", "測試學生乙", Role.STUDENT, "test123");
         addAccount("admin", "測試管理員", Role.ADMIN, "admin123");
+        addAccount("s003", "已停用學生", Role.STUDENT, "test123");
+        accounts.put("s003", accounts.get("s003").disabled()); // C53：測試停用帳號無法登入
 
         LocalDate today = LocalDate.now(clock);
         LocalDate tomorrow = today.plusDays(1);
@@ -463,7 +476,7 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
     private void addAccount(String account, String name, Role role, String rawPassword) {
         String salt = account + "-demo-salt";
         char[] pw = rawPassword.toCharArray();
-        accounts.put(account, new DemoAccount(account, name, role, salt, hash(salt, pw)));
+        accounts.put(account, new DemoAccount(account, name, role, salt, hash(salt, pw), true));
         Arrays.fill(pw, '\0');
     }
 
@@ -480,7 +493,12 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
 
     // ===== 內部資料（DEMO ONLY，非正式類別設計）=====
 
-    private record DemoAccount(String userId, String displayName, Role role, String salt, String passwordHash) { }
+    private record DemoAccount(String userId, String displayName, Role role, String salt, String passwordHash,
+                               boolean enabled) {
+        DemoAccount disabled() {
+            return new DemoAccount(userId, displayName, role, salt, passwordHash, false);
+        }
+    }
 
     private enum EntryStatus {
         WAITING("候補等待中"), HOLD_OFFERED("已保留座位，待確認"), CONFIRMED("已確認，轉為預約"),

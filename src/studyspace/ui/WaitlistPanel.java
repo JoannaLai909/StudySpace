@@ -131,7 +131,8 @@ public final class WaitlistPanel extends JPanel {
 
         JPanel status = UiStyle.clear(new BorderLayout());
         status.add(availabilityPill, BorderLayout.WEST);
-        status.add(UiStyle.hint("可登記今天起 " + DATE_RANGE_DAYS + " 天內、尚未開始的時段"), BorderLayout.EAST);
+        status.add(UiStyle.hint("可登記今天起 " + DATE_RANGE_DAYS + " 天內、尚未開始的時段；每人最多 3 筆有效候補"),
+                BorderLayout.EAST);
         card.add(status, BorderLayout.SOUTH);
         return card;
     }

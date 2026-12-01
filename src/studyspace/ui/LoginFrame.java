@@ -55,7 +55,7 @@ public final class LoginFrame extends JFrame {
         root.add(brand, BorderLayout.WEST);
         root.add(buildFormPanel(), BorderLayout.CENTER);
         setContentPane(root);
-        setSize(940, 620);
+        setSize(940, 680);
         setResizable(false);
         setLocationRelativeTo(null);
     }
@@ -161,6 +161,7 @@ public final class LoginFrame extends JFrame {
         String[][] rows = {
                 {"學生甲", "s001", "test123", "有 1 筆座位保留待確認"},
                 {"學生乙", "s002", "test123", "一般學生"},
+                {"學生丙", "s003", "test123", "已停用，用來測試無法登入"},
                 {"管理員", "admin", "admin123", "管理員畫面尚未整合"},
         };
         String[] headers = {"身分", "帳號", "密碼", "說明", ""};
