@@ -580,8 +580,9 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | A | 系統簡介、Use Case Diagram | 登入及候補登記介面 |
 | B | Activity Diagram、UCD | 座位查詢、預約與取消 |
 | C | CRC Cards、Class Diagram | Java 類別與 SQLite |
-| E | State-chart Diagram | UI 設計與系統整合 |
 | D | Instance Sequence Diagram | 報到、逾時及候補處理 |
+| E | State-chart Diagram | UI 設計與系統整合 |
+
 
 ### 全體共同負責
 
