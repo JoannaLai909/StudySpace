@@ -6,7 +6,7 @@
 
 系統分析設計期末專題｜五人協作開發
 
-> **Project Rules v3.5 — 2026/12/02**
+> **Project Rules v3.6 — 2026/12/03**
 >
 > 本 README 為五位組員的共同規則與專案協作文件。
 >
@@ -312,7 +312,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | C37 | 學生不可在時段開始前提前報到；一般預約的報到時間為時段開始起 15 分鐘內。 |
 | C38 | 已報到但時段尚未結束的預約，仍計入 3 筆有效預約上限。 |
 | C39 | 登記候補不須等到時段額滿；學生預約時若該時段已額滿，系統主動提供登記候補的選項。 |
-| C40 | 本專題核心用例選定為 Make Reservation（預約座位）；Join Waitlist 以 «extend» 關係納入其替代流程。 |
+| C40 | 本專題核心用例選定為 Make Reservation（預約座位）；Join Waitlist 以 <<extend>> 關係納入其替代流程。 |
 
 ### 6.6 第五批規則 C41–C51
 
@@ -503,12 +503,13 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 |---|---|
 | 核心用例 | `Make Reservation`（預約座位） |
 | 主要 Actor | `Student` |
-| 登入 | `Make Reservation` «include» `Log In` |
-| 查詢座位 | `Make Reservation` «include» `Search Seats`；`Student` 也可直接使用 `Search Seats`（只查不訂） |
-| 候補 | `Join Waitlist` «extend» `Make Reservation`，條件 `{no available seat}`；`Student` 也可直接使用 `Join Waitlist`（C39） |
+| 登入 | `Make Reservation` <<include>> `Log In`；`Student` 與 `Admin` 也直接連到 `Log In`（依講義 Ch3 範例） |
+| 查詢座位 | `Make Reservation` <<include>> `Search Seats`；`Student` 也可直接使用 `Search Seats`（只查不訂） |
+| 候補 | `Join Waitlist` <<extend>> `Make Reservation`（延伸條件：該時段無可預約座位，於 UCD 說明）；`Student` 也可直接使用 `Join Waitlist`（C39） |
 | 預約時取消同時段候補（C43） | 不另設 Use Case，屬於 `Make Reservation` 流程中的條件步驟 |
 
 > include 箭頭由 `Make Reservation` 指向被包含的用例；extend 箭頭由 `Join Waitlist` 指向 `Make Reservation`。
+> 符號依講義 Ch3 Fig. 3-1：關係標示寫成 `<<include>>`、`<<extend>>`；extension points 依老師標註「可略」，延伸條件不畫在圖上，改寫在 UCD 與圖下說明。
 
 #### 9.2 Use Case 名稱清單（v3.5，各 UML 圖與程式請使用相同名稱）
 
@@ -516,20 +517,20 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 | Use Case | 中文 | Actor | 關係 | 相關規則 |
 |---|---|---|---|---|
-| `Make Reservation` | 預約座位 | Student | **核心用例**；«include» `Log In`、«include» `Search Seats` | C03、C18、C27、C35–C40、C43 |
-| `Log In` | 登入 | Admin（Student 經由 `Make Reservation` include） | 被 `Make Reservation` include | C50、C53 |
+| `Make Reservation` | 預約座位 | Student | **核心用例**；<<include>> `Log In`、<<include>> `Search Seats` | C03、C18、C27、C35–C40、C43 |
+| `Log In` | 登入 | Student、Admin | 被 `Make Reservation` include | C50、C53 |
 | `Search Seats` | 查詢座位 | Student | 被 `Make Reservation` include；Student 也可直接使用 | C01、C24、C25、C36 |
-| `Join Waitlist` | 登記候補 | Student | «extend» `Make Reservation` `{no available seat}`；Student 也可直接使用 | C07、C08、C20、C32、C35、C39、C52 |
+| `Join Waitlist` | 登記候補 | Student | <<extend>> `Make Reservation`（條件：無可預約座位）；Student 也可直接使用 | C07、C08、C20、C32、C35、C39、C52 |
 | `View Waitlist Status` | 查看候補狀態 | Student | — | C32 |
 | `View Notification` | 查看通知 | Student | — | C11 |
 | `Accept Waitlist Offer` | 確認候補座位 | Student | — | C09、C13、C16、C17、C29、C42、C45 |
 | `Cancel Waitlist Entry` | 取消候補 | Student | — | C21 |
 | `Check In` | 報到 | Student | — | C04、C15、C16、C37、C54 |
 | `View Reservation Record` | 查看預約紀錄 | Student | — | C28 |
-| `Cancel Reservation` | 取消預約 | Student、Admin | «include» `Release Seat` | C19、C48 |
-| `Record Admin Action` | 記錄管理員操作 | （系統） | «extend» `Cancel Reservation` `{cancelled by Admin}` | C33、C51（填寫原因；通知學生的細節於 UCD 說明） |
+| `Cancel Reservation` | 取消預約 | Student、Admin | <<include>> `Release Seat` | C19、C48 |
+| `Record Admin Action` | 記錄管理員操作 | （系統） | <<extend>> `Cancel Reservation`（條件：由管理員取消） | C33、C51（填寫原因；通知學生的細節於 UCD 說明） |
 | `Release Seat` | 釋出座位 | （系統） | 被 `Cancel Reservation` include | C06、C22、C31 |
-| `Create Temporary Seat Hold` | 建立暫時保留座位 | （系統） | «extend» `Release Seat` `{eligible waitlist entry, ≥ 25 min left}`；«include» `Send Notification` | C09、C10、C14、C22、C29、C30、C42 |
+| `Create Temporary Seat Hold` | 建立暫時保留座位 | （系統） | <<extend>> `Release Seat`（條件：有資格符合的候補者，且距時段結束 ≥ 25 分鐘）；<<include>> `Send Notification` | C09、C10、C14、C22、C29、C30、C42 |
 | `Send Notification` | 發送系統通知 | （系統） | 被 `Create Temporary Seat Hold` include | C11 |
 | `Manage Seats` | 管理座位 | Admin | — | C23、C34、C49 |
 | `View All Reservations` | 查看所有預約 | Admin | — | C23 |
@@ -537,7 +538,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 > 「（系統）」表示沒有 Actor 直接使用，由其他用例 include 或 extend。
 > 箭頭方向：include 由基本用例指向被包含的用例；extend 由延伸用例指向基本用例。
-> 所有功能都需先登入；圖上依 §9.1 只在核心用例標示 «include» `Log In`。
+> 所有功能都需先登入；圖上依 §9.1 只在核心用例標示 <<include>> `Log In`，Student 與 Admin 都直接連到 `Log In`。
 > 未畫在圖上的座位釋出情況（逾時未報到 C15、候補保留逾時 C10、保留期間取消候補 C21、帳號停用 C53）以及管理員取消時通知學生（C51），於 Activity Diagram 與 UCD 說明。
 > 名稱若需修改，依 §18 規則修改程序處理，並通知各 UML 負責人。
 
@@ -917,6 +918,7 @@ java -cp out studyspace.Main
 | v3.3 | 2026/12/01 | 新增 §9.1：確定核心用例 Make Reservation 的 Use Case 關係（include Log In、include Search Seats、Join Waitlist extend {no available seat}） |
 | v3.4 | 2026/12/01 | 新增 C52–C54（候補上限 3 筆、停用帳號處理、報到方式）；§7 新增座位編號格式交由組員 C 決定；§13 補充新規則測試；§17 補上目前的執行方式 |
 | v3.5 | 2026/12/02 | 新增 §9.2 Use Case 名稱清單（18 個用例、Actor、include／extend 關係及相關規則） |
+| v3.6 | 2026/12/03 | 依講義 Ch3 調整 §9.1、§9.2：關係符號改為 <<include>>／<<extend>>、延伸條件改寫在 UCD、Student 直接連到 Log In |
 
 ### 規則修改程序
 
