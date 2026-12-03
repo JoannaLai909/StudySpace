@@ -144,7 +144,6 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
         if (date.isBefore(today) || !date.isBefore(today.plusDays(BOOKING_WINDOW_DAYS))) {
             return ActionResult.fail("只能登記今天起 " + BOOKING_WINDOW_DAYS + " 天內的時段。");
         }
-        // C39：不須等到額滿，學生都可以登記候補
         // C52：每位學生同時最多 3 筆有效候補
         long activeEntries = entries.stream().filter(e -> e.studentId.equals(studentId) && e.isActive()).count();
         if (activeEntries >= MAX_ACTIVE_WAITLIST_ENTRIES) {
@@ -163,6 +162,10 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
                         && r.date.equals(date) && r.slotNo == slotNo);
         if (overlapReservation) {
             return ActionResult.fail("您在 " + date + " Slot " + slotNo + " 已有有效預約，不可再登記重疊時段的候補（C27）。");
+        }
+        // C39（v3.9 修改）：該時段已無可預約座位時才可登記候補；候補不指定座位（C08）
+        if (getAvailableSeatCount(roomId, date, slotNo) > 0) {
+            return ActionResult.fail("此時段仍有可預約座位，請直接預約；額滿時才可登記候補（C39）。");
         }
         DemoWaitlistEntry entry = new DemoWaitlistEntry(nextEntryId++, studentId, roomId, date, slotNo, now());
         entries.add(entry);

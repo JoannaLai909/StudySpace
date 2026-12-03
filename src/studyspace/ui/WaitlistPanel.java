@@ -106,7 +106,7 @@ public final class WaitlistPanel extends JPanel {
     private JComponent buildHeader() {
         JPanel header = UiStyle.clear(new BorderLayout(0, 4));
         header.add(UiStyle.title("候補登記"), BorderLayout.NORTH);
-        header.add(UiStyle.hint("依自習室、日期與時段登記候補（時段開始前皆可登記）；候補不指定座位，有座位釋出時依順位保留給您。"),
+        header.add(UiStyle.hint("時段額滿時，可依自習室、日期與時段登記候補（時段開始前）；候補不指定座位，有座位釋出時依順位保留給您。"),
                 BorderLayout.SOUTH);
         return header;
     }
@@ -265,10 +265,10 @@ public final class WaitlistPanel extends JPanel {
         }
         int available = service.getAvailableSeatCount(s.roomId(), s.date(), s.slotNo());
         if (available > 0) {
-            // C39：不須等到額滿即可登記候補
-            availabilityPill.setText("● 尚有 " + available + " 個可預約座位（可直接預約，也可登記候補）");
+            // C39：額滿時才可登記候補
+            availabilityPill.setText("● 尚有 " + available + " 個可預約座位，請直接預約（額滿時才可候補）");
             availabilityPill.setColors(UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
-            registerButton.setEnabled(true);
+            registerButton.setEnabled(false);
         } else {
             availabilityPill.setText("● 此時段已額滿，可以登記候補");
             availabilityPill.setColors(UiStyle.DANGER_SOFT, UiStyle.DANGER);
@@ -278,13 +278,8 @@ public final class WaitlistPanel extends JPanel {
 
     private void register() {
         Selection s = currentSelection();
-        int available = service.getAvailableSeatCount(s.roomId(), s.date(), s.slotNo());
-        String seatNote = available > 0
-                ? "\n\n提醒：此時段目前仍有 " + available + " 個可預約座位，直接預約可以馬上取得座位；"
-                + "候補只有在有人取消或逾時時才會依順位保留座位給您。"
-                : "";
         int ok = JOptionPane.showConfirmDialog(this,
-                "確定要登記候補嗎？" + seatNote + "\n\n自習室：" + roomBox.getSelectedItem()
+                "確定要登記候補嗎？\n\n自習室：" + roomBox.getSelectedItem()
                         + "\n日期：" + DATE_LABEL.format(s.date())
                         + "\n時段：" + slotBox.getSelectedItem()
                         + "\n\n候補不指定座位；取得保留後須於 15 分鐘內確認。",

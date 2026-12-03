@@ -6,7 +6,7 @@
 
 系統分析設計期末專題｜五人協作開發
 
-> **Project Rules v3.8 — 2026/12/03**
+> **Project Rules v3.9 — 2026/12/03**
 >
 > 本 README 為五位組員的共同規則與專案協作文件。
 >
@@ -176,7 +176,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 ### 5.4 候補登記
 
-學生可在時段開始前，針對今天起 7 天內的自習室、日期及時段登記候補，不須等到該時段額滿（C39）。
+當指定自習室、日期及時段已無可預約座位時，學生可在時段開始前（今天起 7 天內）登記候補（C39）。
 
 學生預約時若該時段已無可預約座位，系統主動提供登記候補的選項。
 
@@ -312,7 +312,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | C36 | 學生可預約或登記候補今天起 7 天內（含當天）的時段。 |
 | C37 | 學生不可在時段開始前提前報到；一般預約的報到時間為時段開始起 15 分鐘內。 |
 | C38 | 已報到但時段尚未結束的預約，仍計入 3 筆有效預約上限。 |
-| C39 | 登記候補不須等到時段額滿；學生預約時若該時段已額滿，系統主動提供登記候補的選項。 |
+| C39 | 該時段已無可預約座位時才可登記候補；學生預約時若該時段已額滿，系統主動提供登記候補的選項。（v3.9 修改：原為「不須等到額滿」，因 C08 候補不指定座位，有空位時候補沒有意義） |
 | C40 | 本專題核心用例選定為 Make Reservation（預約座位）；Join Waitlist 以 <<extend>> 關係納入其替代流程。 |
 
 ### 6.6 第五批規則 C41–C51
@@ -523,7 +523,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | 主要 Actor | `Student` |
 | 登入 | `Make Reservation` <<include>> `Log In`；`Student` 與 `Admin` 也直接連到 `Log In`（依講義 Ch3 範例） |
 | 查詢座位 | `Make Reservation` <<include>> `Search Seats`；`Student` 也可直接使用 `Search Seats`（只查不訂） |
-| 候補 | `Join Waitlist` <<extend>> `Make Reservation`（延伸條件：該時段無可預約座位，於 UCD 說明）；`Student` 也可直接使用 `Join Waitlist`（C39） |
+| 候補 | `Join Waitlist` <<extend>> `Make Reservation`（延伸條件：該時段無可預約座位，於 UCD 說明）；`Student` 也可直接使用 `Join Waitlist`（同樣限額滿時，C39） |
 | 預約時取消同時段候補（C43） | 不另設 Use Case，屬於 `Make Reservation` 流程中的條件步驟 |
 
 > include 箭頭由 `Make Reservation` 指向被包含的用例；extend 箭頭由 `Join Waitlist` 指向 `Make Reservation`。
@@ -538,7 +538,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | `Make Reservation` | 預約座位 | Student | **核心用例**；<<include>> `Log In`、<<include>> `Search Seats` | C03、C18、C27、C35–C40、C43 |
 | `Log In` | 登入 | Student、Admin | 被 `Make Reservation` include | C50、C53 |
 | `Search Seats` | 查詢座位 | Student | 被 `Make Reservation` include；Student 也可直接使用 | C01、C24、C25、C36 |
-| `Join Waitlist` | 登記候補 | Student | <<extend>> `Make Reservation`（條件：無可預約座位）；Student 也可直接使用 | C07、C08、C20、C32、C35、C39、C52 |
+| `Join Waitlist` | 登記候補 | Student | <<extend>> `Make Reservation`（條件：無可預約座位）；Student 也可直接使用（限額滿時） | C07、C08、C20、C32、C35、C39、C52 |
 | `View Waitlist Status` | 查看候補狀態 | Student | — | C32 |
 | `View Notification` | 查看通知 | Student | — | C11 |
 | `Accept Waitlist Offer` | 確認候補座位 | Student | — | C09、C13、C16、C17、C29、C42、C45、C55 |
@@ -772,7 +772,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 - 候補保留期間取消。
 - 已有 3 筆有效候補時再登記（C52）。
 - 時段已開始後登記候補（C35）。
-- 有空位時登記候補，應允許並提醒可直接預約（C39）。
+- 有空位時登記候補，應被拒絕並提示直接預約（C39）。
 - 確認候補時資格不符，該候補失效並改給下一位（C42）。
 - 剛好在確認期限當下（例如 14:15:00）確認，應視為逾時（C45）。
 - 時段開始前確認候補：報到期限為時段開始後 15 分鐘；時段開始後確認：確認後 10 分鐘（C55）。
@@ -942,6 +942,7 @@ java -cp out studyspace.Main
 | v3.6 | 2026/12/03 | 依講義 Ch3 調整 §9.1、§9.2：關係符號改為 <<include>>／<<extend>>、延伸條件改寫在 UCD、Student 直接連到 Log In |
 | v3.7 | 2026/12/03 | 新增 C55，修正 C13／C16 與 C37 的矛盾（時段開始前確認候補時的報到期限）；§5.1 依 C43 修正同時段候補的處理 |
 | v3.8 | 2026/12/03 | 新增 C56（時段中釋出的座位無合格候補時維持空置）、C57（停用座位時取消其候補保留，候補者恢復等待）；§5.7 補充說明 |
+| v3.9 | 2026/12/03 | 修改 C39：改回「額滿才可登記候補」。原因：C08 規定候補不指定座位，有空位時候補只會讓候補者比直接預約的人更晚取得座位 |
 
 ### 規則修改程序
 
@@ -980,7 +981,7 @@ java -cp out studyspace.Main
 - 系統啟動、登入或操作時檢查逾時
 - 預約與候補只能在時段開始前、今天起 7 天內進行
 - 不可提前報到
-- 不必額滿即可登記候補
+- 額滿時才可登記候補（C39，v3.9 修改）
 - 核心用例：Make Reservation（預約座位）
 - 時間判斷精確到秒，期限當下即逾時
 - 時段結束時未完成的保留、候補、未報到預約一律失效
