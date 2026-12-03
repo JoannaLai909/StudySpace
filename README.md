@@ -6,7 +6,7 @@
 
 系統分析設計期末專題｜五人協作開發
 
-> **Project Rules v4.0 — 2026/12/03（規則凍結）**
+> **Project Rules v4.1 — 2026/12/03（規則凍結）**
 >
 > 本 README 為五位組員的共同規則與專案協作文件。
 >
@@ -538,7 +538,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 > include 箭頭由 `Make Reservation` 指向被包含的用例；extend 箭頭由 `Join Waitlist` 指向 `Make Reservation`。
 > 符號依講義 Ch3 Fig. 3-1：關係標示寫成 `<<include>>`、`<<extend>>`；extension points 依老師標註「可略」，延伸條件不畫在圖上，改寫在 UCD 與圖下說明。
 
-#### 9.2 Use Case 名稱清單（v3.5，各 UML 圖與程式請使用相同名稱）
+#### 9.2 Use Case 名稱清單（v4.1，各 UML 圖與程式請使用相同名稱）
 
 系統名稱（系統框標題）：`StudySpace System`
 
@@ -554,8 +554,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | `Cancel Waitlist Entry` | 取消候補 | Student | — | C21 |
 | `Check In` | 報到 | Student | — | C04、C15、C16、C37、C54、C55 |
 | `View Reservation Record` | 查看預約紀錄 | Student | — | C28 |
-| `Cancel Reservation` | 取消預約 | Student、Admin | <<include>> `Release Seat` | C19、C48 |
-| `Record Admin Action` | 記錄管理員操作 | （系統） | <<extend>> `Cancel Reservation`（條件：由管理員取消） | C33、C51（填寫原因；通知學生的細節於 UCD 說明） |
+| `Cancel Reservation` | 取消預約 | Student、Admin | <<include>> `Release Seat` | C19、C33、C48、C51 |
 | `Release Seat` | 釋出座位 | （系統） | 被 `Cancel Reservation` include | C06、C22、C31、C56 |
 | `Create Temporary Seat Hold` | 建立暫時保留座位 | （系統） | <<extend>> `Release Seat`（條件：有資格符合的候補者，且距時段結束 ≥ 25 分鐘）；<<include>> `Send Notification` | C09、C10、C14、C22、C29、C30、C42 |
 | `Send Notification` | 發送系統通知 | （系統） | 被 `Create Temporary Seat Hold` include | C11 |
@@ -567,6 +566,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 > 箭頭方向：include 由基本用例指向被包含的用例；extend 由延伸用例指向基本用例。
 > 所有功能都需先登入；圖上依 §9.1 只在核心用例標示 <<include>> `Log In`，Student 與 Admin 都直接連到 `Log In`。
 > 未畫在圖上的座位釋出情況（逾時未報到 C15、候補保留逾時 C10、保留期間取消候補 C21、帳號停用 C53）以及管理員取消時通知學生（C51），於 Activity Diagram 與 UCD 說明。
+> 管理員取消預約時須填寫原因並留下操作紀錄（C33、C51），屬於 `Cancel Reservation` 的流程步驟，不另設 Use Case（v4.1 移除原 `Record Admin Action`：記錄操作屬系統內部行為，不是 Actor 的目標）。
 > 名稱若需修改，依 §18 規則修改程序處理，並通知各 UML 負責人。
 
 正式分析內容由組員自行設計及完成。
@@ -954,6 +954,7 @@ java -cp out studyspace.Main
 | v3.8 | 2026/12/03 | 新增 C56（時段中釋出的座位無合格候補時維持空置）、C57（停用座位時取消其候補保留，候補者恢復等待）；§5.7 補充說明 |
 | v3.9 | 2026/12/03 | 修改 C39：改回「額滿才可登記候補」。原因：C08 規定候補不指定座位，有空位時候補只會讓候補者比直接預約的人更晚取得座位 |
 | v4.0 | 2026/12/03 | 新增 C58（管理員新增座位視同座位釋出）；**規則凍結**：C01–C58 已完成完整情境檢查，之後僅在發現矛盾時修改 |
+| v4.1 | 2026/12/03 | §9.2 移除 `Record Admin Action`（改為 `Cancel Reservation` 的流程步驟），Use Case 由 18 個減為 17 個；規則 C01–C58 不變 |
 
 ### 規則修改程序
 
