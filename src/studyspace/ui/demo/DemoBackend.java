@@ -27,7 +27,7 @@ import java.util.Optional;
  * 本類別中的資料與流程不代表正式 Class Diagram 或 State-chart 設計。
  *
  * <p>已套用的已確認規則：C08、C09、C16、C17、C18、C20、C21、C24、C25、C27、C29、C30、C32、C35、C36、C39、
- * C42、C44、C45、C46、C47、C52、C53。
+ * C42、C44、C45、C46、C47、C52、C53、C55。
  */
 public final class DemoBackend implements AuthService, WaitlistService, DemoControls {
 
@@ -36,6 +36,8 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
     private static final Duration HOLD_CONFIRM_WINDOW = Duration.ofMinutes(15);
     /** C16：候補確認成功後的報到期限。 */
     private static final Duration WAITLIST_CHECK_IN_WINDOW = Duration.ofMinutes(10);
+    /** C15：一般預約於時段開始後的報到期限（C55：時段開始前確認的候補也適用）。 */
+    private static final Duration GENERAL_CHECK_IN_WINDOW = Duration.ofMinutes(15);
     /** C12 / C30：建立新候補保留時，距離時段結束至少剩餘的時間。 */
     private static final Duration MIN_REMAINING_FOR_NEW_HOLD = Duration.ofMinutes(25);
     /** C18：每位學生最多持有的有效預約數。 */
@@ -256,11 +258,21 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
             return ActionResult.fail(reason + "\n依規定（C42），這筆候補已失效，座位將提供給下一位候補者。");
         }
 
-        // C13 / C16 / C17：報到期限 = 確認時間 + 10 分鐘，且不超過時段結束時間
+        // C55：時段開始前確認 → 視同一般預約，時段開始後 15 分鐘內報到（C15、C37）；
+        //      時段開始後確認 → 確認後 10 分鐘內報到（C13、C16），且不超過時段結束時間（C17）
+        LocalDateTime slotStart = e.date.atTime(slot(e.slotNo).start());
         LocalDateTime slotEnd = e.date.atTime(slot(e.slotNo).end());
-        LocalDateTime checkInDeadline = now.plus(WAITLIST_CHECK_IN_WINDOW);
-        if (checkInDeadline.isAfter(slotEnd)) {
-            checkInDeadline = slotEnd;
+        LocalDateTime checkInDeadline;
+        String deadlineRule;
+        if (now.isBefore(slotStart)) {
+            checkInDeadline = slotStart.plus(GENERAL_CHECK_IN_WINDOW);
+            deadlineRule = "C55：時段開始前確認，依一般預約於開始後 15 分鐘內報到";
+        } else {
+            checkInDeadline = now.plus(WAITLIST_CHECK_IN_WINDOW);
+            if (checkInDeadline.isAfter(slotEnd)) {
+                checkInDeadline = slotEnd;
+            }
+            deadlineRule = "C16：確認後 10 分鐘內";
         }
         hold.state = HoldState.ACCEPTED;
         e.status = EntryStatus.CONFIRMED;
@@ -270,7 +282,7 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
                 room(e.roomId).name() + " 座位 " + hold.seatLabel + "（" + e.date + " Slot " + e.slotNo + "）已轉為預約。\n"
                         + "請於 " + fmt(checkInDeadline) + " 前完成報到。");
         return ActionResult.ok("候補確認成功！\n座位：" + room(e.roomId).name() + " " + hold.seatLabel
-                + "\n請於 " + fmt(checkInDeadline) + " 前完成報到（C16：確認後 10 分鐘內）。");
+                + "\n請於 " + fmt(checkInDeadline) + " 前完成報到（" + deadlineRule + "）。");
     }
 
     // =====================================================================

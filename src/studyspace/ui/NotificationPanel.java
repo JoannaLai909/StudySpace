@@ -81,7 +81,7 @@ public final class NotificationPanel extends JPanel {
 
         JPanel header = UiStyle.clear(new BorderLayout(0, 4));
         header.add(UiStyle.title("候補通知"), BorderLayout.NORTH);
-        header.add(UiStyle.hint("通知只在登入系統後顯示（C11）。候補保留須於 15 分鐘內確認（C09），確認後須於 10 分鐘內報到（C16）。"),
+        header.add(UiStyle.hint("通知只在登入系統後顯示（C11）。候補保留須於 15 分鐘內確認（C09）；報到期限依確認時間而定（C55）。"),
                 BorderLayout.SOUTH);
         add(header, BorderLayout.NORTH);
 
@@ -273,7 +273,7 @@ public final class NotificationPanel extends JPanel {
         countdownLabel.setForeground(color);
         progress.setFraction(Math.min(1.0, left.toSeconds() / (double) HOLD_WINDOW_SECONDS), color);
         holdStateLabel.setText(urgent ? "即將到期，請盡快確認！逾時將提供給下一位候補者。"
-                : "確認後須於 10 分鐘內完成報到。");
+                : "時段已開始：確認後 10 分鐘內報到；時段未開始：開始後 15 分鐘內報到。");
         holdStateLabel.setForeground(urgent ? UiStyle.DANGER : UiStyle.MUTED);
     }
 
@@ -283,7 +283,7 @@ public final class NotificationPanel extends JPanel {
             return;
         }
         int ok = JOptionPane.showConfirmDialog(this,
-                "確認接受座位 " + n.seatLabel() + "？\n確認後須於 10 分鐘內完成報到。",
+                "確認接受座位 " + n.seatLabel() + "？\n報到期限：時段已開始則確認後 10 分鐘內，時段未開始則開始後 15 分鐘內。",
                 "確認候補座位", JOptionPane.OK_CANCEL_OPTION);
         if (ok != JOptionPane.OK_OPTION) {
             return;
