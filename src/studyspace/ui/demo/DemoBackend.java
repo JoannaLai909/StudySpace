@@ -1,6 +1,7 @@
 package studyspace.ui.demo;
 
 import studyspace.ui.port.AuthService;
+import studyspace.ui.port.ReservationService;
 import studyspace.ui.port.WaitlistService;
 
 import java.nio.charset.StandardCharsets;
@@ -29,7 +30,7 @@ import java.util.Optional;
  * <p>已套用的已確認規則：C08、C09、C16、C17、C18、C20、C21、C24、C25、C27、C29、C30、C32、C35、C36、C39、
  * C42、C44、C45、C46、C47、C52、C53、C55。
  */
-public final class DemoBackend implements AuthService, WaitlistService, DemoControls {
+public final class DemoBackend implements AuthService, WaitlistService, ReservationService, DemoControls {
 
     // ===== 已確認規則中的時間常數（README §6.4：三種時間不可混用）=====
     /** C09：候補保留確認期限。 */
@@ -286,6 +287,149 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
                         + "請於 " + fmt(checkInDeadline) + " 前完成報到。");
         return ActionResult.ok("候補確認成功！\n座位：" + room(e.roomId).name() + " " + hold.seatLabel
                 + "\n請於 " + fmt(checkInDeadline) + " 前完成報到（" + deadlineRule + "）。");
+    }
+
+    // =====================================================================
+    // ReservationService（組員 B：座位查詢、預約、取消預約）
+    // =====================================================================
+
+    @Override
+    public List<SeatView> searchSeats(String roomId, LocalDate date, int slotNo) {
+        processExpiredRecords(); // C26：操作時檢查逾時資料
+        StudyRoomView room = room(roomId);
+        List<SeatView> result = new ArrayList<>();
+        for (int i = 1; i <= room.seatCount(); i++) {
+            String label = seatLabel(roomId, i);
+            result.add(new SeatView(label, isSeatFree(roomId, date, slotNo, label)));
+        }
+        return result;
+    }
+
+    @Override
+    public boolean hasActiveWaitlistAt(String studentId, LocalDate date, int slotNo) {
+        return entries.stream().anyMatch(e -> e.studentId.equals(studentId) && e.isActive()
+                && e.date.equals(date) && e.slotNo == slotNo);
+    }
+
+    @Override
+    public ActionResult makeReservation(String studentId, String roomId, LocalDate date, int slotNo,
+                                        String seatLabel) {
+        processExpiredRecords(); // C26
+        LocalDateTime now = now();
+        LocalDateTime slotStart = date.atTime(slot(slotNo).start());
+
+        // C35：時段開始後不可預約（C46：精確到秒，開始的那一秒就不行）
+        if (!now.isBefore(slotStart)) {
+            return ActionResult.fail("此時段已開始，無法預約（C35）。");
+        }
+        // C36：只能預約今天起 7 天內（含當天）
+        LocalDate today = now.toLocalDate();
+        if (date.isBefore(today) || !date.isBefore(today.plusDays(BOOKING_WINDOW_DAYS))) {
+            return ActionResult.fail("只能預約今天起 " + BOOKING_WINDOW_DAYS + " 天內的時段（C36）。");
+        }
+        // §13.5：畫面上的狀態可能已過時，寫入前再檢查一次座位
+        if (!isSeatFree(roomId, date, slotNo, seatLabel)) {
+            return ActionResult.fail("此座位已無法預約，請重新選擇。");
+        }
+        // C18 / C27 / C28 / C38：時段重疊與 3 筆有效預約上限（沿用組員 A 寫好的檢查）
+        String reason = ineligibilityReason(studentId, date, slotNo);
+        if (reason != null) {
+            return ActionResult.fail(reason);
+        }
+
+        // C15：一般預約的報到期限 = 時段開始 + 15 分鐘
+        LocalDateTime deadline = slotStart.plus(GENERAL_CHECK_IN_WINDOW);
+        reservations.add(new DemoReservation(nextReservationId++, studentId, roomId, date, slotNo,
+                seatLabel, deadline));
+
+        // C43：預約成功後自動取消自己同時段的候補（C44：只改狀態，不刪除紀錄）
+        String extra = "";
+        for (DemoWaitlistEntry e : entries) {
+            if (e.studentId.equals(studentId) && e.isActive() && e.date.equals(date) && e.slotNo == slotNo) {
+                holds.stream().filter(h -> h.entry == e && h.state == HoldState.PENDING)
+                        .forEach(h -> h.state = HoldState.CANCELLED);
+                // TODO(組員 D)：若取消的是「保留中」的候補，被保留的座位要交給下一位候補者
+                e.status = EntryStatus.CANCELLED;
+                extra = "\n\n您在此時段的候補已自動取消（C43）。";
+            }
+        }
+        return ActionResult.ok("預約成功！\n\n" + room(roomId).name() + "  座位 " + seatLabel
+                + "\n" + date + "  " + slot(slotNo)
+                + "\n\n請於 " + fmt(deadline) + " 前登入並按「報到」（時段開始前不可報到）。" + extra);
+    }
+
+    @Override
+    public List<ReservationView> getMyReservations(String studentId) {
+        processExpiredRecords();
+        LocalDateTime now = now();
+        return reservations.stream()
+                .filter(r -> r.studentId.equals(studentId))
+                .sorted(Comparator.comparing((DemoReservation r) -> r.date).thenComparingInt(r -> r.slotNo))
+                .map(r -> {
+                    LocalDateTime start = r.date.atTime(slot(r.slotNo).start());
+                    LocalDateTime end = r.date.atTime(slot(r.slotNo).end());
+                    String status;
+                    if (r.cancelled) {
+                        status = "已取消";
+                    } else if (!r.active) {
+                        status = "已失效";
+                    } else if (!now.isBefore(end)) {
+                        status = "已結束";        // C41：時段結束自動完成
+                    } else {
+                        status = "有效預約";
+                    }
+                    boolean cancellable = r.active && now.isBefore(start); // C19
+                    return new ReservationView(r.id, room(r.roomId).name(), r.seatLabel, r.date,
+                            slot(r.slotNo), r.checkInDeadline, status, cancellable);
+                })
+                .toList();
+    }
+
+    @Override
+    public ActionResult cancelReservation(String studentId, long reservationId) {
+        processExpiredRecords();
+        DemoReservation r = reservations.stream()
+                .filter(x -> x.id == reservationId && x.studentId.equals(studentId))
+                .findFirst().orElse(null);
+        if (r == null) {
+            return ActionResult.fail("找不到此預約。");
+        }
+        if (!r.active) {
+            return ActionResult.fail("此預約已不是有效預約，無法取消。");
+        }
+        // C19：學生只能在時段開始前取消
+        if (!now().isBefore(r.date.atTime(slot(r.slotNo).start()))) {
+            return ActionResult.fail("時段已開始，無法取消預約（C19）。");
+        }
+        r.active = false;
+        r.cancelled = true;   // 紀錄保留，只改狀態
+        releaseSeat(r);       // Cancel Reservation <<include>> Release Seat
+        return ActionResult.ok("已取消預約：" + room(r.roomId).name() + " " + r.seatLabel
+                + "（" + r.date + " Slot " + r.slotNo + "）。");
+    }
+
+    /**
+     * Release Seat。C22：有合格候補者時，釋出的座位先保留給候補者；沒有才開放一般預約。
+     * TODO(組員 D)：候補保留與遞補邏輯（C10、C22、C30、C42、C56）由組員 D 實作。
+     * 目前 DEMO 不做任何事 → 座位直接回到可預約狀態。
+     */
+    private void releaseSeat(DemoReservation released) {
+        // 交給組員 D
+    }
+
+    /** 座位在此時段沒有有效預約、也沒有候補保留，才算可預約。 */
+    private boolean isSeatFree(String roomId, LocalDate date, int slotNo, String seatLabel) {
+        LocalDateTime now = now();
+        boolean reserved = reservations.stream().anyMatch(r -> r.active && r.roomId.equals(roomId)
+                && r.date.equals(date) && r.slotNo == slotNo && r.seatLabel.equals(seatLabel));
+        boolean held = holds.stream().anyMatch(h -> h.isPending(now) && h.entry.roomId.equals(roomId)
+                && h.entry.date.equals(date) && h.entry.slotNo == slotNo && h.seatLabel.equals(seatLabel));
+        return !reserved && !held;
+    }
+
+    /** 座位顯示編號，例如 A-01（格式待組員 C 決定，README §7.5）。 */
+    private static String seatLabel(String roomId, int no) {
+        return String.format("%s-%02d", roomId, no);
     }
 
     // =====================================================================
@@ -588,6 +732,8 @@ public final class DemoBackend implements AuthService, WaitlistService, DemoCont
         final String seatLabel;
         final LocalDateTime checkInDeadline;
         boolean active = true;
+        /** 組員 B：學生主動取消（用來和其他原因的失效區分顯示）。 */
+        boolean cancelled = false;
 
         DemoReservation(long id, String studentId, String roomId, LocalDate date, int slotNo, String seatLabel,
                         LocalDateTime checkInDeadline) {

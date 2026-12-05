@@ -1,6 +1,7 @@
 package studyspace.ui;
 
 import studyspace.ui.demo.DemoControls;
+import studyspace.ui.port.ReservationService;
 import studyspace.ui.port.WaitlistService;
 
 import javax.swing.BorderFactory;
@@ -31,6 +32,8 @@ import java.awt.event.WindowEvent;
 /** 學生登入後的主畫面：上方標題列、左側選單（候補登記／候補通知）、右側內容。 */
 public final class StudentMainFrame extends JFrame {
 
+    private static final String PAGE_RESERVE = "reserve";
+    private static final String PAGE_MY_RESERVATIONS = "myReservations";
     private static final String PAGE_WAITLIST = "waitlist";
     private static final String PAGE_NOTIFICATION = "notification";
 
@@ -38,17 +41,26 @@ public final class StudentMainFrame extends JFrame {
 
     private final CardLayout pages = new CardLayout();
     private final JPanel content = new JPanel(pages);
+    private final ReservationPanel reservationPanel;
+    private final MyReservationsPanel myReservationsPanel;
     private final WaitlistPanel waitlistPanel;
     private final NotificationPanel notificationPanel;
+    private final NavItem reserveNav;
+    private final NavItem myReservationsNav;
     private final NavItem waitlistNav;
     private final NavItem notificationNav;
 
-    public StudentMainFrame(WaitlistService service, String studentId, String displayName, Runnable onLogout) {
+    public StudentMainFrame(WaitlistService service, ReservationService reservationService,
+                            String studentId, String displayName, Runnable onLogout) {
         super("StudySpace — 學生");
         this.onLogout = onLogout;
 
+        reservationPanel = new ReservationPanel(reservationService, service, studentId, this::refreshAll);
+        myReservationsPanel = new MyReservationsPanel(reservationService, studentId, this::refreshAll);
         waitlistPanel = new WaitlistPanel(service, studentId, this::refreshAll);
         notificationPanel = new NotificationPanel(service, studentId, this::refreshAll);
+        reserveNav = new NavItem("座位預約", "查詢座位並預約", () -> show(PAGE_RESERVE));
+        myReservationsNav = new NavItem("我的預約", "查看與取消預約", () -> show(PAGE_MY_RESERVATIONS));
         waitlistNav = new NavItem("候補登記", "登記與管理我的候補", () -> show(PAGE_WAITLIST));
         notificationNav = new NavItem("候補通知", "查看座位保留並確認", () -> show(PAGE_NOTIFICATION));
 
@@ -59,6 +71,8 @@ public final class StudentMainFrame extends JFrame {
 
         content.setOpaque(false);
         content.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        content.add(reservationPanel, PAGE_RESERVE);
+        content.add(myReservationsPanel, PAGE_MY_RESERVATIONS);
         content.add(waitlistPanel, PAGE_WAITLIST);
         content.add(notificationPanel, PAGE_NOTIFICATION);
         root.add(content, BorderLayout.CENTER);
@@ -77,7 +91,7 @@ public final class StudentMainFrame extends JFrame {
 
         refreshAll();
         // C11：登入後若有待確認的候補保留，直接切到通知頁提醒學生
-        show(notificationPanel.pendingHoldCount() > 0 ? PAGE_NOTIFICATION : PAGE_WAITLIST);
+        show(notificationPanel.pendingHoldCount() > 0 ? PAGE_NOTIFICATION : PAGE_RESERVE);
     }
 
     private JComponent buildTopBar(String displayName, String studentId, WaitlistService service) {
@@ -122,31 +136,44 @@ public final class StudentMainFrame extends JFrame {
                 BorderFactory.createEmptyBorder(20, 14, 20, 14)));
         side.setPreferredSize(new Dimension(220, 0));
 
-        JLabel section = UiStyle.label("候補服務", Font.BOLD, 12, UiStyle.MUTED);
-        section.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 0));
-        section.setAlignmentX(Component.LEFT_ALIGNMENT);
-        side.add(section);
+        side.add(sectionLabel("預約服務"));
+        side.add(reserveNav);
+        side.add(Box.createVerticalStrut(6));
+        side.add(myReservationsNav);
+        side.add(Box.createVerticalStrut(18));
+        side.add(sectionLabel("候補服務"));
         side.add(waitlistNav);
         side.add(Box.createVerticalStrut(6));
         side.add(notificationNav);
         side.add(Box.createVerticalGlue());
 
-        JLabel note = UiStyle.hint("<html>座位查詢、預約與報到<br>由其他組員負責</html>");
+        JLabel note = UiStyle.hint("<html>報到功能<br>由其他組員負責</html>");
         note.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
         note.setAlignmentX(Component.LEFT_ALIGNMENT);
         side.add(note);
         return side;
     }
 
+    private static JLabel sectionLabel(String text) {
+        JLabel section = UiStyle.label(text, Font.BOLD, 12, UiStyle.MUTED);
+        section.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 0));
+        section.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return section;
+    }
+
     private void show(String page) {
         pages.show(content, page);
+        reserveNav.setActive(PAGE_RESERVE.equals(page));
+        myReservationsNav.setActive(PAGE_MY_RESERVATIONS.equals(page));
         waitlistNav.setActive(PAGE_WAITLIST.equals(page));
         notificationNav.setActive(PAGE_NOTIFICATION.equals(page));
         refreshAll();
     }
 
-    /** 兩頁的資料互相影響（例如確認候補後候補狀態改變），所以一起重新整理。 */
+    /** 各頁的資料互相影響（例如預約會取消同時段候補、取消預約會釋出座位），所以一起重新整理。 */
     private void refreshAll() {
+        reservationPanel.refresh();
+        myReservationsPanel.refresh();
         waitlistPanel.refresh();
         notificationPanel.refresh();
         notificationNav.setBadge(notificationPanel.pendingHoldCount());

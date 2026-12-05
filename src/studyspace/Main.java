@@ -20,7 +20,7 @@ public final class Main {
         SwingUtilities.invokeLater(() -> {
             UiStyle.install();
             DemoBackend backend = new DemoBackend();
-            new LoginFrame(backend, backend).setVisible(true);
+            new LoginFrame(backend, backend, backend).setVisible(true);
         });
     }
 }
