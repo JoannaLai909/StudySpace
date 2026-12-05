@@ -2,6 +2,7 @@ package studyspace.ui;
 
 import studyspace.ui.port.AuthService;
 import studyspace.ui.port.AuthService.LoginResult;
+import studyspace.ui.port.ReservationService;
 import studyspace.ui.port.WaitlistService;
 
 import javax.swing.BorderFactory;
@@ -38,15 +39,18 @@ public final class LoginFrame extends JFrame {
 
     private final AuthService authService;
     private final WaitlistService waitlistService;
+    private final ReservationService reservationService;
 
     private final JTextField accountField = new JTextField(18);
     private final JPasswordField passwordField = new JPasswordField(18);
     private final JLabel errorLabel = UiStyle.label(" ", Font.PLAIN, 13, UiStyle.DANGER);
 
-    public LoginFrame(AuthService authService, WaitlistService waitlistService) {
+    public LoginFrame(AuthService authService, WaitlistService waitlistService,
+                      ReservationService reservationService) {
         super("StudySpace 登入");
         this.authService = authService;
         this.waitlistService = waitlistService;
+        this.reservationService = reservationService;
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         JPanel root = new JPanel(new BorderLayout());
@@ -241,7 +245,7 @@ public final class LoginFrame extends JFrame {
 
         switch (result.role()) {
             case STUDENT -> {
-                StudentMainFrame main = new StudentMainFrame(waitlistService, result.userId(), result.displayName(),
+                StudentMainFrame main = new StudentMainFrame(waitlistService, reservationService, result.userId(), result.displayName(),
                         () -> {
                             accountField.setText("");
                             setVisible(true);
