@@ -30,7 +30,7 @@ java -cp out studyspace.Main
 |---|---|
 | `src/studyspace/Main.java` | 程式進入點 |
 | `src/studyspace/ui/LoginFrame.java` | 登入畫面 |
-| `src/studyspace/ui/StudentMainFrame.java` | 學生主畫面（分頁：候補登記／候補通知） |
+| `src/studyspace/ui/StudentMainFrame.java` | 學生主畫面（分頁：座位預約／我的預約／候補登記／候補通知；座位預約與我的預約由組員 B 加入，見 `docs/member-B-reservation.md`） |
 | `src/studyspace/ui/WaitlistPanel.java` | 候補登記畫面 |
 | `src/studyspace/ui/NotificationPanel.java` | 候補通知畫面（15 分鐘確認倒數） |
 | `src/studyspace/ui/UiStyle.java` | 共用樣式 |
