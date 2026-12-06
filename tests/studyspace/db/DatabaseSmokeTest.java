@@ -6,6 +6,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import studyspace.db.Database;
+
 /** Run against a temporary database; never modifies the application database. */
 public final class DatabaseSmokeTest {
     public static void main(String[] args) throws Exception {
