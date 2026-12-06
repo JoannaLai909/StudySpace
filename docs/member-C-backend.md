@@ -135,3 +135,79 @@ ActionResult acceptWaitlistOffer(Connection c, String studentId,
 - [ ] 核對 CRC Cards、Class Diagram 與其他組員 UCD、Sequence、State-chart 的一致性。
 
 本階段提交於 `member-c-backend`，團隊完成整合後再共同決定合併到 main。不要提交 `out/`、SQLite 資料庫、真實帳密；`lib/` 依團隊依賴管理方式處理，已手動套用的 `phase3-integration.patch` 不需重複執行。先核對 `git status` 及實際差異再提交。
+
+# 9. 系統塑模交接注意事項
+
+## 9.1 CRC Cards 與 Class Diagram
+
+目前已建立 15 個核心分析類別：
+- Entity Classes：9 個
+- Controller Classes：3 個
+- Boundary Classes：3 個
+
+CRC Cards 已依照課程範例完成正面及背面格式，正式 PDF 不包含組內交接附錄。
+
+### 待核對事項
+
+| Class | 注意事項 |
+|---|---|
+| Student | 與 Notification 的 Association 是否需要列入 Collaborators。 |
+| StudyRoom | 與 Waitlist 的 Association 是否需要列入 Collaborators。 |
+| TimeSlot | 確認是否需要其他 Collaborators，若無則填寫 None。 |
+| WaitlistEntry | studyRoom、date、timeSlot 為衍生屬性，透過 Waitlist 取得。 |
+| TemporarySeatHold | 核對 Seat、Notification 是否需要列入 Collaborators。 |
+| Notification | 核對 TemporarySeatHold 與 ReservationController 的合作關係。 |
+| AuthenticationController | PasswordHasher、AccountDao 屬於實作層，未納入目前分析類別圖。 |
+| ReservationController | 核對 Student、TimeSlot 與其他類別的合作關係。 |
+| WaitlistController | 核對 TemporarySeatHold 及 ReservationController 的合作方向。 |
+
+上述事項須由組員依實際流程共同確認。
+
+## 9.2 Use Case 一致性
+
+- Make Reservation 已確認為 UC-01。
+- 其餘 Use Cases 暫時使用正式英文名稱，待組員統一編號。
+- Class Diagram 目前以座位預約及候補相關核心流程為主。
+- NotificationPanel、MyReservationsPanel 及管理員相關類別尚未納入目前分析類別圖。
+- 若需要擴大塑模範圍，應同步更新 CRC Cards 與 Class Diagram。
+
+## 9.3 後續組員注意事項
+
+### Sequence Diagram
+
+- [ ] 確認使用的物件皆有對應的 Class。
+- [ ] 確認訊息名稱與 Class Diagram 的 Operations 一致。
+- [ ] 確認物件間的合作關係與 CRC Cards 一致。
+- [ ] 確認正常及例外流程符合 UCD、Activity Diagram。
+- [ ] 確認 C43 為預約成功後才取消自身同時段候補。
+
+### State-chart Diagram
+
+- [ ] 確認 ReservationStatus 的狀態轉換。
+- [ ] 確認 WaitlistEntryStatus 的狀態轉換。
+- [ ] 確認 HoldStatus 的狀態轉換。
+- [ ] 核對報到期限、保留期限及逾期處理規則。
+- [ ] 確認狀態轉換與 Sequence Diagram、README 一致。
+
+### 程式整合
+
+- [ ] 完成 Lifecycle 的逾期處理、座位釋放及候補遞補。
+- [ ] 完成候補確認與報到功能。
+- [ ] 完成管理員相關功能。
+- [ ] 將正式 SQLite Backend 接入 Main。
+- [ ] 執行完整系統測試。
+
+目前 Main 仍使用 DemoBackend，不代表正式 SQLite 後端已完成全部整合。
+
+## 9.4 文件管理
+
+| 文件 | 用途 |
+|---|---|
+| StudySpace_CRC_Submission.pdf | 正式 CRC Cards 繳交文件 |
+| StudySpace_CRC_Reviewed.docx | CRC Cards 可編輯原始檔 |
+| Class Diagram | 正式類別圖與後續塑模依據 |
+| member-C-backend.md | 組員 C 的程式及塑模交接說明 |
+| SETUP.md | 開發環境建置說明 |
+| PHASE3.md | Domain Classes 實作說明 |
+
+若後續修改類別、方法、狀態或合作關係，須同步更新相關分析文件及程式。正式繳交前應由全組確認各項模型的一致性。
