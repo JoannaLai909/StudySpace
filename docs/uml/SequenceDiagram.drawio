@@ -1,0 +1,73 @@
+sequenceDiagram
+    autonumber
+    actor Student
+    participant UI as ReservationPanel / UI
+    participant AuthCtrl as AuthenticationController
+    participant ResCtrl as ReservationController
+    participant WaitCtrl as WaitlistController
+    participant Slot as TimeSlot
+    participant Room as StudyRoom
+    participant Stu as Student
+    participant Res as Reservation
+
+    Student->>UI: Log In (account, password)
+    UI->>AuthCtrl: login(account, password)
+    AuthCtrl-->>UI: LoginResult
+
+    Student->>UI: Select Study Room, Date & Time Slot
+    UI->>ResCtrl: searchSeats(roomId, date, slotNo)
+    ResCtrl->>Slot: hasStarted(date, now)
+    Slot-->>ResCtrl: started
+
+    alt started == true
+        ResCtrl-->>UI: showMessage("Time Slot Has Started")
+    else started == false
+        ResCtrl->>Room: getAvailableSeats(date, slot, now)
+        Room-->>ResCtrl: availableSeats
+
+        alt availableSeats is empty
+            ResCtrl-->>UI: noAvailableSeat()
+            opt Join Waitlist
+                Student->>UI: Join Waitlist
+                UI->>WaitCtrl: registerWaitlist(studentId, roomId, date, slotNo)
+                WaitCtrl-->>UI: ActionResult (waitlistConfirmed)
+            end
+        else availableSeats is not empty
+            ResCtrl-->>UI: showAvailableSeats(availableSeats)
+            Student->>UI: Select Available Seat (seatLabel)
+            UI->>ResCtrl: hasActiveWaitlistAt(studentId, date, slotNo)
+            ResCtrl-->>UI: hasActiveWaitlist
+
+            opt hasActiveWaitlist == true
+                UI-->>Student: remindWaitlistAutoCancellation()
+            end
+
+            Student->>UI: Confirm Reservation
+            UI->>ResCtrl: makeReservation(studentId, roomId, date, slotNo, seatLabel)
+            ResCtrl->>Room: getAvailableSeats(date, slot, now)
+            Room-->>ResCtrl: currentAvailableSeats
+
+            alt seat no longer available
+                ResCtrl-->>UI: showMessage("Seat Unavailable")
+                UI-->>Student: promptReselectSeatOrSlot()
+            else seat available
+                ResCtrl->>Stu: isEnabled() / countActiveReservations(now) / hasReservationConflict(date, slot, now)
+                Stu-->>ResCtrl: eligibilityStatus
+
+                alt account disabled / 3 active reservations / overlapping time slot
+                    ResCtrl-->>UI: showRejectionReason()
+                else eligible
+                    ResCtrl->>Res: new Reservation(...)
+                    Res->>Res: calculateCheckInDeadline()
+
+                    opt has active waitlist entry in same time slot
+                        ResCtrl->>WaitCtrl: cancelWaitlist(studentId, entryId)
+                        WaitCtrl-->>ResCtrl: ActionResult
+                    end
+
+                    ResCtrl-->>UI: ActionResult (reservation & checkInDeadline)
+                    UI-->>Student: displayReservationDetailsAndDeadline()
+                end
+            end
+        end
+    end
