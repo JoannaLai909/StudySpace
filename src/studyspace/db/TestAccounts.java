@@ -22,6 +22,20 @@ public final class TestAccounts {
             return null;
         });
     }
+    /**
+     * 首次啟動用（組員 E）：只有在資料庫完全沒有任何帳號時才建立展示用測試帳號，可重複呼叫。
+     * 已有任何帳號（包含管理員新增的學生）時不做任何事。回傳是否有建立帳號。
+     */
+    public static boolean seedIfEmpty(Database db) throws SQLException {
+        boolean empty = Transactions.write(db, c -> {
+            try (var s = c.createStatement(); var r = s.executeQuery("SELECT COUNT(*) FROM accounts")) {
+                r.next();
+                return r.getInt(1) == 0;
+            }
+        });
+        if (empty) seed(db);
+        return empty;
+    }
     public static void main(String[] args) throws Exception {
         if(args.length!=2 || !args[0].equals("--test-only")) { System.err.println("Usage: TestAccounts --test-only PATH_TO_TEST_DB"); return; }
         Database db=new Database(Path.of(args[1])); db.initialize(); seed(db);

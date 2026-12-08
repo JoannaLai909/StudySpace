@@ -1,5 +1,6 @@
 package studyspace.ui;
 
+import studyspace.ui.port.AdminService;
 import studyspace.ui.port.AuthService;
 import studyspace.ui.port.AuthService.LoginResult;
 import studyspace.ui.port.ReservationService;
@@ -33,13 +34,15 @@ import java.awt.event.FocusEvent;
 import java.util.Arrays;
 
 /**
- * 登入畫面（組員 A）。學生登入後進入候補登記／通知畫面；管理員畫面由其他組員負責。
+ * 登入畫面（組員 A）。學生登入後進入學生主畫面；管理員登入後進入管理員主畫面（組員 E）。
  */
 public final class LoginFrame extends JFrame {
 
     private final AuthService authService;
     private final WaitlistService waitlistService;
     private final ReservationService reservationService;
+    /** 管理員服務；DEMO 模式為 null。 */
+    private final AdminService adminService;
 
     private final JTextField accountField = new JTextField(18);
     private final JPasswordField passwordField = new JPasswordField(18);
@@ -47,10 +50,17 @@ public final class LoginFrame extends JFrame {
 
     public LoginFrame(AuthService authService, WaitlistService waitlistService,
                       ReservationService reservationService) {
+        this(authService, waitlistService, reservationService, null);
+    }
+
+    public LoginFrame(AuthService authService, WaitlistService waitlistService,
+                      ReservationService reservationService, AdminService adminService) {
         super("StudySpace 登入");
-        this.authService = authService;
-        this.waitlistService = waitlistService;
-        this.reservationService = reservationService;
+        // 組員 E：後端非預期錯誤不讓畫面當掉，改顯示友善訊息
+        this.authService = UiGuard.wrap(AuthService.class, authService);
+        this.waitlistService = UiGuard.wrap(WaitlistService.class, waitlistService);
+        this.reservationService = UiGuard.wrap(ReservationService.class, reservationService);
+        this.adminService = UiGuard.wrap(AdminService.class, adminService);
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         JPanel root = new JPanel(new BorderLayout());
@@ -163,10 +173,10 @@ public final class LoginFrame extends JFrame {
         c.insets = new Insets(3, 0, 3, 14);
 
         String[][] rows = {
-                {"學生甲", "s001", "test123", "有 1 筆座位保留待確認"},
+                {"學生甲", "s001", "test123", "一般學生"},
                 {"學生乙", "s002", "test123", "一般學生"},
                 {"學生丙", "s003", "test123", "已停用，用來測試無法登入"},
-                {"管理員", "admin", "admin123", "管理員畫面尚未整合"},
+                {"管理員", "admin", "admin123", "管理座位、預約與學生帳號"},
         };
         String[] headers = {"身分", "帳號", "密碼", "說明", ""};
         for (int col = 0; col < headers.length; col++) {
@@ -228,14 +238,19 @@ public final class LoginFrame extends JFrame {
 
     private void doLogin() {
         char[] password = passwordField.getPassword();
-        LoginResult result;
-        try {
-            result = authService.login(accountField.getText(), password);
-        } finally {
-            Arrays.fill(password, '\0');
-            passwordField.setText("");
-        }
+        String account = accountField.getText();
+        passwordField.setText("");
+        // 密碼雜湊驗證需要一點時間，放到背景執行緒，避免畫面卡住
+        UiTasks.run(this, () -> {
+            try {
+                return authService.login(account, password);
+            } finally {
+                Arrays.fill(password, '\0');
+            }
+        }, this::onLoginResult);
+    }
 
+    private void onLoginResult(LoginResult result) {
         if (!result.success()) {
             errorLabel.setText(result.message());
             passwordField.requestFocusInWindow();
@@ -254,9 +269,22 @@ public final class LoginFrame extends JFrame {
                 main.setVisible(true);
                 setVisible(false);
             }
-            case ADMIN -> JOptionPane.showMessageDialog(this,
-                    "管理員 " + result.displayName() + " 登入成功。\n管理員畫面由其他組員負責，尚未整合。",
-                    "管理員", JOptionPane.INFORMATION_MESSAGE);
+            case ADMIN -> {
+                if (adminService == null) {
+                    JOptionPane.showMessageDialog(this,
+                            "DEMO 模式沒有管理員功能。\n請以正式 SQLite 模式啟動（不加 --demo）。",
+                            "管理員", JOptionPane.INFORMATION_MESSAGE);
+                    return;
+                }
+                AdminMainFrame main = new AdminMainFrame(adminService, result.userId(), result.displayName(),
+                        () -> {
+                            accountField.setText("");
+                            setVisible(true);
+                            accountField.requestFocusInWindow();
+                        });
+                main.setVisible(true);
+                setVisible(false);
+            }
         }
     }
 }
