@@ -54,10 +54,10 @@ public final class NotificationPanel extends JPanel {
     private final JLabel detailTime = UiStyle.hint(" ");
     private final JTextArea detailText = new JTextArea();
 
-    private final JPanel holdBox = new UiStyle.RoundPanel(new BorderLayout(16, 0), UiStyle.PRIMARY_SOFT, null, 14);
-    private final JLabel seatLabel = UiStyle.label(" ", Font.BOLD, 22, UiStyle.TEXT);
+    private final JPanel holdBox = new UiStyle.RoundPanel(new BorderLayout(16, 0), new java.awt.Color(0xF5F7FA), UiStyle.BORDER, 4);
+    private final JLabel seatLabel = UiStyle.label(" ", Font.BOLD, 20, UiStyle.TEXT);
     private final JLabel expiryLabel = UiStyle.hint(" ");
-    private final JLabel countdownLabel = UiStyle.label("00:00", Font.BOLD, 36, UiStyle.PRIMARY);
+    private final JLabel countdownLabel = UiStyle.label("00:00", Font.BOLD, 26, UiStyle.PRIMARY);
     private final ProgressBar progress = new ProgressBar();
     private final JLabel holdStateLabel = UiStyle.label(" ", Font.BOLD, 13, UiStyle.MUTED);
     private final JButton acceptButton = UiStyle.primary("確認座位");
@@ -273,7 +273,7 @@ public final class NotificationPanel extends JPanel {
         countdownLabel.setText(String.format("%02d:%02d", left.toMinutes(), left.toSecondsPart()));
         countdownLabel.setForeground(color);
         progress.setFraction(Math.min(1.0, left.toSeconds() / (double) HOLD_WINDOW_SECONDS), color);
-        holdStateLabel.setText(urgent ? "即將到期，請盡快確認！逾時將提供給下一位候補者。"
+        holdStateLabel.setText(urgent ? "即將到期，請盡快確認；逾時將提供給下一位候補者。"
                 : "時段已開始：確認後 10 分鐘內報到；時段未開始：開始後 15 分鐘內報到。");
         holdStateLabel.setForeground(urgent ? UiStyle.DANGER : UiStyle.MUTED);
     }
@@ -336,9 +336,9 @@ public final class NotificationPanel extends JPanel {
             UiStyle.antialias(g2);
             int h = getHeight();
             g2.setColor(new Color(255, 255, 255, 200));
-            g2.fillRoundRect(0, 0, getWidth(), h, h, h);
+            g2.fillRect(0, 0, getWidth(), h);
             g2.setColor(color);
-            g2.fillRoundRect(0, 0, (int) Math.round(getWidth() * fraction), h, h, h);
+            g2.fillRect(0, 0, (int) Math.round(getWidth() * fraction), h);
             g2.dispose();
         }
     }
@@ -380,10 +380,10 @@ public final class NotificationPanel extends JPanel {
             Graphics2D g2 = (Graphics2D) g.create();
             UiStyle.antialias(g2);
             g2.setColor(selected ? UiStyle.PRIMARY_SOFT : UiStyle.SURFACE);
-            g2.fillRoundRect(2, 3, getWidth() - 5, getHeight() - 7, 12, 12);
+            g2.fillRect(2, 3, getWidth() - 5, getHeight() - 7);
             if (actionable) {
                 g2.setColor(UiStyle.WARNING);
-                g2.fillRoundRect(2, 14, 4, getHeight() - 29, 4, 4);
+                g2.fillRect(2, 3, 3, getHeight() - 7);
             }
             g2.dispose();
             super.paintComponent(g);

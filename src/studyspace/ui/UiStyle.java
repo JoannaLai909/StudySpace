@@ -33,20 +33,20 @@ import java.time.format.DateTimeFormatter;
 public final class UiStyle {
 
     // ===== 色彩 =====
-    public static final Color BG = new Color(0xF4F6FB);
+    public static final Color BG = new Color(0xF2F3F5);
     public static final Color SURFACE = Color.WHITE;
-    public static final Color BORDER = new Color(0xE3E7EF);
-    public static final Color TEXT = new Color(0x1F2937);
-    public static final Color MUTED = new Color(0x6B7280);
-    public static final Color PRIMARY = new Color(0x4F46E5);
-    public static final Color PRIMARY_DARK = new Color(0x3730A3);
-    public static final Color PRIMARY_SOFT = new Color(0xEEF2FF);
-    public static final Color SUCCESS = new Color(0x15803D);
-    public static final Color SUCCESS_SOFT = new Color(0xDCFCE7);
-    public static final Color DANGER = new Color(0xB91C1C);
-    public static final Color DANGER_SOFT = new Color(0xFEE2E2);
-    public static final Color WARNING = new Color(0xB45309);
-    public static final Color WARNING_SOFT = new Color(0xFEF3C7);
+    public static final Color BORDER = new Color(0xD3D7DD);
+    public static final Color TEXT = new Color(0x222222);
+    public static final Color MUTED = new Color(0x5F6670);
+    public static final Color PRIMARY = new Color(0x1F4E79);
+    public static final Color PRIMARY_DARK = new Color(0x163A5C);
+    public static final Color PRIMARY_SOFT = new Color(0xE6EDF5);
+    public static final Color SUCCESS = new Color(0x2E7D32);
+    public static final Color SUCCESS_SOFT = new Color(0xE7F2E8);
+    public static final Color DANGER = new Color(0xB3261E);
+    public static final Color DANGER_SOFT = new Color(0xFBEAEA);
+    public static final Color WARNING = new Color(0x8A5A00);
+    public static final Color WARNING_SOFT = new Color(0xFFF3D6);
     public static final Color DEMO = WARNING;
 
     public static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("MM/dd HH:mm");
@@ -92,11 +92,11 @@ public final class UiStyle {
     // ===== 文字 =====
 
     public static JLabel title(String text) {
-        return label(text, Font.BOLD, 22, TEXT);
+        return label(text, Font.BOLD, 19, TEXT);
     }
 
     public static JLabel heading(String text) {
-        return label(text, Font.BOLD, 16, TEXT);
+        return label(text, Font.BOLD, 15, TEXT);
     }
 
     public static JLabel hint(String text) {
@@ -129,7 +129,7 @@ public final class UiStyle {
     }
 
     public static JButton danger(String text) {
-        return new RoundButton(text, SURFACE, DANGER_SOFT, DANGER, new Color(0xFECACA));
+        return new RoundButton(text, SURFACE, DANGER_SOFT, DANGER, new Color(0xE3B4B0));
     }
 
     // ===== 邊框與容器 =====
@@ -140,14 +140,14 @@ public final class UiStyle {
 
     /** 輸入框用的圓角邊框。 */
     public static Border inputBorder() {
-        return BorderFactory.createCompoundBorder(new RoundBorder(BORDER, 10),
-                BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        return BorderFactory.createCompoundBorder(new RoundBorder(BORDER, 4),
+                BorderFactory.createEmptyBorder(7, 10, 7, 10));
     }
 
     /** 白色圓角卡片。 */
     public static JPanel card(LayoutManager layout) {
-        JPanel p = new RoundPanel(layout, SURFACE, BORDER, 16);
-        p.setBorder(padding(18));
+        JPanel p = new RoundPanel(layout, SURFACE, BORDER, 4);
+        p.setBorder(padding(16));
         return p;
     }
 
@@ -163,9 +163,9 @@ public final class UiStyle {
             "\\s*[（(]\\s*(?:必填[，,、]\\s*)?C\\d+(?:\\s*[／/、,，]\\s*C\\d+)*\\s*[）)]"
                     + "|依\\s*C\\d+\\s*|C\\d+[：:]\\s*");
 
-    /** 移除訊息中的規則編號，讓畫面上的文字適合直接給使用者看。 */
+    /** 移除訊息中的規則編號，並把驚嘆號改為句號，讓畫面上的文字語氣一致、適合直接給使用者看。 */
     public static String clean(String text) {
-        return text == null ? null : RULE_CODES.matcher(text).replaceAll("");
+        return text == null ? null : RULE_CODES.matcher(text).replaceAll("").replace("！", "。");
     }
 
     /** 依狀態文字決定膠囊標籤顏色：{背景, 文字}。 */
@@ -187,10 +187,10 @@ public final class UiStyle {
                 Graphics2D g2 = (Graphics2D) g.create();
                 antialias(g2);
                 g2.setColor(fill);
-                g2.fillRoundRect(x, y, 14, 14, 5, 5);
+                g2.fillRect(x, y, 14, 14);
                 if (line != null) {
                     g2.setColor(line);
-                    g2.drawRoundRect(x, y, 13, 13, 5, 5);
+                    g2.drawRect(x, y, 13, 13);
                 }
                 g2.dispose();
             }
@@ -208,7 +208,7 @@ public final class UiStyle {
     /** 表格外框與扁平捲軸（取代預設的立體捲軸）。 */
     public static javax.swing.JScrollPane scroll(Component view) {
         javax.swing.JScrollPane sp = new javax.swing.JScrollPane(view);
-        sp.setBorder(new RoundBorder(BORDER, 10));
+        sp.setBorder(new RoundBorder(BORDER, 2));
         sp.getViewport().setBackground(SURFACE);
         sp.setBackground(SURFACE);
         sp.getVerticalScrollBar().setUI(new FlatScrollBarUI());
@@ -256,7 +256,7 @@ public final class UiStyle {
             Graphics2D g2 = (Graphics2D) g.create();
             antialias(g2);
             g2.setColor(isDragging ? new Color(0x94A3B8) : thumbColor);
-            g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 8, 8);
+            g2.fillRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4);
             g2.dispose();
         }
     }
@@ -287,13 +287,13 @@ public final class UiStyle {
             this.hover = hover;
             this.line = line;
             setForeground(foreground);
-            setFont(font(Font.BOLD, 14));
+            setFont(font(Font.PLAIN, 14));
             setContentAreaFilled(false);
             setFocusPainted(false);
             setBorderPainted(false);
             setOpaque(false);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setBorder(BorderFactory.createEmptyBorder(9, 18, 9, 18));
+            setBorder(BorderFactory.createEmptyBorder(7, 16, 7, 16));
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent e) { hovering = true; repaint(); }
@@ -309,10 +309,10 @@ public final class UiStyle {
             antialias(g2);
             Color fill = !isEnabled() ? new Color(0xE5E7EB) : (hovering || getModel().isPressed()) ? hover : normal;
             g2.setColor(fill);
-            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 4, 4);
             if (line != null && isEnabled()) {
                 g2.setColor(line);
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 4, 4);
             }
             g2.dispose();
             Color fg = getForeground();
@@ -368,7 +368,7 @@ public final class UiStyle {
             Graphics2D g2 = (Graphics2D) g.create();
             antialias(g2);
             g2.setColor(c.hasFocus() ? PRIMARY : color);
-            g2.setStroke(new BasicStroke(c.hasFocus() ? 1.6f : 1f));
+            g2.setStroke(new BasicStroke(1f));
             g2.drawRoundRect(x, y, w - 1, h - 1, arc, arc);
             g2.dispose();
         }
@@ -387,8 +387,8 @@ public final class UiStyle {
             super(text);
             this.fill = fill;
             setForeground(foreground);
-            setFont(font(Font.BOLD, 12));
-            setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
+            setFont(font(Font.PLAIN, 12));
+            setBorder(BorderFactory.createEmptyBorder(2, 7, 2, 7));
             setOpaque(false);
         }
 
@@ -413,7 +413,7 @@ public final class UiStyle {
                     case CENTER -> (getWidth() - w) / 2;
                     default -> 0;
                 };
-                g2.fillRoundRect(x, y, w, h, h, h);
+                g2.fillRoundRect(x, y, w, h, 4, 4);
                 g2.dispose();
             }
             super.paintComponent(g);
@@ -425,7 +425,7 @@ public final class UiStyle {
         box.setFont(font(Font.PLAIN, 14));
         box.setBackground(SURFACE);
         box.setForeground(TEXT);
-        box.setBorder(BorderFactory.createCompoundBorder(new RoundBorder(BORDER, 10),
+        box.setBorder(BorderFactory.createCompoundBorder(new RoundBorder(BORDER, 4),
                 BorderFactory.createEmptyBorder(2, 6, 2, 4)));
         box.setUI(new javax.swing.plaf.basic.BasicComboBoxUI() {
             @Override
@@ -438,7 +438,7 @@ public final class UiStyle {
                         int cx = getWidth() / 2;
                         int cy = getHeight() / 2;
                         g2.setColor(MUTED);
-                        g2.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                        g2.setStroke(new BasicStroke(1.4f));
                         g2.drawPolyline(new int[]{cx - 5, cx, cx + 5}, new int[]{cy - 2, cy + 3, cy - 2}, 3);
                         g2.dispose();
                     }
@@ -472,25 +472,5 @@ public final class UiStyle {
             }
             return l;
         });
-    }
-
-    /** 頭像圓圈（顯示名字的第一個字）。 */
-    public static JComponent avatar(String name) {
-        String ch = name == null || name.isEmpty() ? "?" : name.substring(0, 1);
-        JLabel l = new JLabel(ch, JLabel.CENTER) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                antialias(g2);
-                g2.setColor(PRIMARY_SOFT);
-                g2.fillOval(0, 0, getWidth() - 1, getHeight() - 1);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        l.setFont(font(Font.BOLD, 14));
-        l.setForeground(PRIMARY);
-        l.setPreferredSize(new Dimension(34, 34));
-        return l;
     }
 }

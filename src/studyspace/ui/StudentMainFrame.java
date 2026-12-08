@@ -57,14 +57,14 @@ public final class StudentMainFrame extends JFrame {
         myReservationsPanel = new MyReservationsPanel(reservationService, studentId, this::refreshAll);
         waitlistPanel = new WaitlistPanel(service, studentId, this::refreshAll);
         notificationPanel = new NotificationPanel(service, studentId, this::refreshAll);
-        reserveNav = new NavItem("座位預約", "查詢座位並預約", () -> show(PAGE_RESERVE));
-        myReservationsNav = new NavItem("我的預約", "查看、報到與取消", () -> show(PAGE_MY_RESERVATIONS));
-        waitlistNav = new NavItem("候補登記", "登記與管理我的候補", () -> show(PAGE_WAITLIST));
-        notificationNav = new NavItem("候補通知", "查看座位保留並確認", () -> show(PAGE_NOTIFICATION));
+        reserveNav = new NavItem("座位預約", () -> show(PAGE_RESERVE));
+        myReservationsNav = new NavItem("我的預約", () -> show(PAGE_MY_RESERVATIONS));
+        waitlistNav = new NavItem("候補登記", () -> show(PAGE_WAITLIST));
+        notificationNav = new NavItem("候補通知", () -> show(PAGE_NOTIFICATION));
 
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(UiStyle.BG);
-        root.add(buildTopBar(displayName, studentId, service), BorderLayout.NORTH);
+        root.add(buildTopBar(displayName, studentId), BorderLayout.NORTH);
         root.add(buildSidebar(), BorderLayout.WEST);
 
         content.setOpaque(false);
@@ -92,28 +92,21 @@ public final class StudentMainFrame extends JFrame {
         show(notificationPanel.pendingHoldCount() > 0 ? PAGE_NOTIFICATION : PAGE_RESERVE);
     }
 
-    private JComponent buildTopBar(String displayName, String studentId, WaitlistService service) {
+    private JComponent buildTopBar(String displayName, String studentId) {
+        return topBar("學生", displayName, studentId, this::logout);
+    }
+
+    /** 上方深色系統列：左邊系統名稱，右邊使用者與登出（學生與管理員共用）。 */
+    static JComponent topBar(String role, String displayName, String userId, Runnable onLogout) {
         JPanel bar = new JPanel(new BorderLayout());
-        bar.setBackground(UiStyle.SURFACE);
-        bar.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, UiStyle.BORDER),
-                BorderFactory.createEmptyBorder(12, 24, 12, 20)));
+        bar.setBackground(UiStyle.PRIMARY);
+        bar.setBorder(BorderFactory.createEmptyBorder(10, 24, 10, 20));
+        bar.add(UiStyle.label("校園自習室座位預約與候補管理系統", Font.BOLD, 16, Color.WHITE), BorderLayout.WEST);
 
-        JPanel brand = UiStyle.clear(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        JLabel logo = UiStyle.label("StudySpace", Font.BOLD, 20, UiStyle.PRIMARY);
-        brand.add(logo);
-        brand.add(UiStyle.hint("校園自習室座位預約與候補"));
-        bar.add(brand, BorderLayout.WEST);
-
-        JPanel right = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 12, 0));
-        JPanel who = UiStyle.clear(null);
-        who.setLayout(new BoxLayout(who, BoxLayout.Y_AXIS));
-        who.add(UiStyle.label(displayName, Font.BOLD, 14, UiStyle.TEXT));
-        who.add(UiStyle.hint("學生 · " + studentId));
-        right.add(UiStyle.avatar(displayName));
-        right.add(who);
+        JPanel right = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 14, 0));
+        right.add(UiStyle.label(displayName + "（" + userId + "）｜" + role, Font.PLAIN, 13, Color.WHITE));
         JButton logout = UiStyle.secondary("登出");
-        logout.addActionListener(e -> logout());
+        logout.addActionListener(e -> onLogout.run());
         right.add(logout);
         bar.add(right, BorderLayout.EAST);
         return bar;
@@ -125,22 +118,20 @@ public final class StudentMainFrame extends JFrame {
         side.setBackground(UiStyle.SURFACE);
         side.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 0, 1, UiStyle.BORDER),
-                BorderFactory.createEmptyBorder(20, 14, 20, 14)));
-        side.setPreferredSize(new Dimension(220, 0));
+                BorderFactory.createEmptyBorder(16, 0, 16, 0)));
+        side.setPreferredSize(new Dimension(200, 0));
 
         side.add(sectionLabel("預約服務"));
         side.add(reserveNav);
-        side.add(Box.createVerticalStrut(6));
         side.add(myReservationsNav);
         side.add(Box.createVerticalStrut(18));
         side.add(sectionLabel("候補服務"));
         side.add(waitlistNav);
-        side.add(Box.createVerticalStrut(6));
         side.add(notificationNav);
         side.add(Box.createVerticalGlue());
 
         JLabel note = UiStyle.hint("<html>報到：時段開始後到<br>「我的預約」按「報到」</html>");
-        note.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
+        note.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 12));
         note.setAlignmentX(Component.LEFT_ALIGNMENT);
         side.add(note);
         return side;
@@ -148,7 +139,7 @@ public final class StudentMainFrame extends JFrame {
 
     private static JLabel sectionLabel(String text) {
         JLabel section = UiStyle.label(text, Font.BOLD, 12, UiStyle.MUTED);
-        section.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 0));
+        section.setBorder(BorderFactory.createEmptyBorder(0, 20, 6, 0));
         section.setAlignmentX(Component.LEFT_ALIGNMENT);
         return section;
     }
@@ -184,19 +175,16 @@ public final class StudentMainFrame extends JFrame {
         private boolean active;
         private boolean hovering;
 
-        NavItem(String text, String subtitle, Runnable onClick) {
-            super(new BorderLayout(8, 2));
+        NavItem(String text, Runnable onClick) {
+            super(new BorderLayout(8, 0));
             setOpaque(false);
-            setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+            setBorder(BorderFactory.createEmptyBorder(9, 20, 9, 16));
             setAlignmentX(Component.LEFT_ALIGNMENT);
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 62));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-            title = UiStyle.label(text, Font.BOLD, 14, UiStyle.TEXT);
-            JPanel texts = UiStyle.clear(new BorderLayout(0, 2));
-            texts.add(title, BorderLayout.NORTH);
-            texts.add(UiStyle.hint(subtitle), BorderLayout.SOUTH);
-            add(texts, BorderLayout.CENTER);
+            title = UiStyle.label(text, Font.PLAIN, 14, UiStyle.TEXT);
+            add(title, BorderLayout.CENTER);
             badge.setVisible(false);
             add(badge, BorderLayout.EAST);
 
@@ -215,6 +203,7 @@ public final class StudentMainFrame extends JFrame {
         void setActive(boolean active) {
             this.active = active;
             title.setForeground(active ? UiStyle.PRIMARY : UiStyle.TEXT);
+            title.setFont(UiStyle.font(active ? Font.BOLD : Font.PLAIN, 14));
             repaint();
         }
 
@@ -229,10 +218,10 @@ public final class StudentMainFrame extends JFrame {
                 Graphics2D g2 = (Graphics2D) g.create();
                 UiStyle.antialias(g2);
                 g2.setColor(active ? UiStyle.PRIMARY_SOFT : UiStyle.BG);
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+                g2.fillRect(0, 0, getWidth(), getHeight());
                 if (active) {
                     g2.setColor(UiStyle.PRIMARY);
-                    g2.fillRoundRect(0, 10, 4, getHeight() - 20, 4, 4);
+                    g2.fillRect(0, 0, 3, getHeight());
                 }
                 g2.dispose();
             }

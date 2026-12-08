@@ -5,7 +5,6 @@ import studyspace.ui.port.AdminService;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -15,7 +14,6 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -38,10 +36,10 @@ public final class AdminMainFrame extends JFrame {
         super("StudySpace — 管理員");
         this.onLogout = onLogout;
 
-        addPage("seats", "座位管理", "新增、修改、停用座位", new AdminPanels.SeatsPage(service, adminId));
-        addPage("reservations", "所有預約", "查看與取消預約", new AdminPanels.ReservationsPage(service, adminId));
-        addPage("students", "學生帳號", "帳號、密碼與停用", new AdminPanels.StudentsPage(service, adminId));
-        addPage("actions", "操作紀錄", "管理員操作追查", new AdminPanels.ActionsPage(service, adminId));
+        addPage("seats", "座位管理", new AdminPanels.SeatsPage(service, adminId));
+        addPage("reservations", "所有預約", new AdminPanels.ReservationsPage(service, adminId));
+        addPage("students", "學生帳號", new AdminPanels.StudentsPage(service, adminId));
+        addPage("actions", "操作紀錄", new AdminPanels.ActionsPage(service, adminId));
 
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(UiStyle.BG);
@@ -63,35 +61,14 @@ public final class AdminMainFrame extends JFrame {
         show("seats");
     }
 
-    private void addPage(String key, String title, String subtitle, AdminPanels.TablePage<?> panel) {
-        navs.put(key, new StudentMainFrame.NavItem(title, subtitle, () -> show(key)));
+    private void addPage(String key, String title, AdminPanels.TablePage<?> panel) {
+        navs.put(key, new StudentMainFrame.NavItem(title, () -> show(key)));
         panels.put(key, panel);
         content.add(panel, key);
     }
 
     private JComponent buildTopBar(String displayName, String adminId) {
-        JPanel bar = new JPanel(new BorderLayout());
-        bar.setBackground(UiStyle.SURFACE);
-        bar.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, UiStyle.BORDER),
-                BorderFactory.createEmptyBorder(12, 24, 12, 20)));
-        JPanel brand = UiStyle.clear(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        brand.add(UiStyle.label("StudySpace", Font.BOLD, 20, UiStyle.PRIMARY));
-        brand.add(UiStyle.hint("管理員後台"));
-        bar.add(brand, BorderLayout.WEST);
-
-        JPanel right = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 12, 0));
-        JPanel who = UiStyle.clear(null);
-        who.setLayout(new BoxLayout(who, BoxLayout.Y_AXIS));
-        who.add(UiStyle.label(displayName, Font.BOLD, 14, UiStyle.TEXT));
-        who.add(UiStyle.hint("管理員 · " + adminId));
-        right.add(UiStyle.avatar(displayName));
-        right.add(who);
-        JButton logout = UiStyle.secondary("登出");
-        logout.addActionListener(e -> logout());
-        right.add(logout);
-        bar.add(right, BorderLayout.EAST);
-        return bar;
+        return StudentMainFrame.topBar("管理員", displayName, adminId, this::logout);
     }
 
     private JComponent buildSidebar() {
@@ -100,15 +77,14 @@ public final class AdminMainFrame extends JFrame {
         side.setBackground(UiStyle.SURFACE);
         side.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 0, 1, UiStyle.BORDER),
-                BorderFactory.createEmptyBorder(20, 14, 20, 14)));
-        side.setPreferredSize(new Dimension(220, 0));
+                BorderFactory.createEmptyBorder(16, 0, 16, 0)));
+        side.setPreferredSize(new Dimension(200, 0));
         JLabel section = UiStyle.label("管理功能", Font.BOLD, 12, UiStyle.MUTED);
-        section.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 0));
+        section.setBorder(BorderFactory.createEmptyBorder(0, 20, 6, 0));
         section.setAlignmentX(Component.LEFT_ALIGNMENT);
         side.add(section);
         for (StudentMainFrame.NavItem nav : navs.values()) {
             side.add(nav);
-            side.add(Box.createVerticalStrut(6));
         }
         side.add(Box.createVerticalGlue());
         return side;

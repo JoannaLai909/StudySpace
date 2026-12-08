@@ -263,7 +263,7 @@ public final class WaitlistPanel extends JPanel {
         TimeSlotView slot = (TimeSlotView) slotBox.getSelectedItem();
         // C35：時段開始後不可登記候補（介面先擋，服務端也會再檢查）
         if (!service.now().isBefore(s.date().atTime(slot.start()))) {
-            availabilityPill.setText("● 此時段已經開始，無法登記候補");
+            availabilityPill.setText("此時段已開始，無法登記候補");
             availabilityPill.setColors(new Color(0xF3F4F6), UiStyle.MUTED);
             registerButton.setEnabled(false);
             return;
@@ -271,11 +271,11 @@ public final class WaitlistPanel extends JPanel {
         int available = service.getAvailableSeatCount(s.roomId(), s.date(), s.slotNo());
         if (available > 0) {
             // C39：額滿時才可登記候補
-            availabilityPill.setText("● 尚有 " + available + " 個可預約座位，請直接預約（額滿時才可候補）");
+            availabilityPill.setText("尚有 " + available + " 個可預約座位，請直接預約（額滿時才可候補）");
             availabilityPill.setColors(UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
             registerButton.setEnabled(false);
         } else {
-            availabilityPill.setText("● 此時段已額滿，可以登記候補");
+            availabilityPill.setText("此時段已額滿，可登記候補");
             availabilityPill.setColors(UiStyle.DANGER_SOFT, UiStyle.DANGER);
             registerButton.setEnabled(true);
         }

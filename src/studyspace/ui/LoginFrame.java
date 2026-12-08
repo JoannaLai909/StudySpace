@@ -23,9 +23,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.FocusAdapter;
@@ -63,52 +60,25 @@ public final class LoginFrame extends JFrame {
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         JPanel root = new JPanel(new BorderLayout());
-        JComponent brand = buildBrandPanel();
-        brand.setPreferredSize(new Dimension(370, 0));
-        root.add(brand, BorderLayout.WEST);
-        root.add(buildFormPanel(), BorderLayout.CENTER);
+        root.setBackground(UiStyle.BG);
+        root.add(buildHeader(), BorderLayout.NORTH);
+        root.add(buildBody(), BorderLayout.CENTER);
         setContentPane(root);
         setSize(940, 680);
         setResizable(false);
         setLocationRelativeTo(null);
     }
 
-    /** 左側品牌區：漸層背景與系統特色。 */
-    private JComponent buildBrandPanel() {
-        JPanel brand = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                UiStyle.antialias(g2);
-                g2.setPaint(new GradientPaint(0, 0, new Color(0x4F46E5), getWidth(), getHeight(), new Color(0x7C3AED)));
-                g2.fillRect(0, 0, getWidth(), getHeight());
-                // 裝飾圓
-                g2.setColor(new Color(255, 255, 255, 22));
-                g2.fillOval(getWidth() - 170, -60, 260, 260);
-                g2.fillOval(-80, getHeight() - 150, 220, 220);
-                g2.dispose();
-            }
-        };
-        brand.setLayout(new BoxLayout(brand, BoxLayout.Y_AXIS));
-        brand.setBorder(BorderFactory.createEmptyBorder(60, 44, 40, 44));
-
-        JLabel logo = UiStyle.label("StudySpace", Font.BOLD, 34, Color.WHITE);
-        JLabel subtitle = UiStyle.label("校園自習室座位預約與候補管理系統", Font.PLAIN, 15, new Color(0xE0E7FF));
-        brand.add(left(logo));
-        brand.add(Box.createVerticalStrut(8));
-        brand.add(left(subtitle));
-        brand.add(Box.createVerticalStrut(44));
-        brand.add(left(feature("查看自習室座位狀況")));
-        brand.add(Box.createVerticalStrut(14));
-        brand.add(left(feature("座位已滿時登記候補，依順位遞補")));
-        brand.add(Box.createVerticalStrut(14));
-        brand.add(left(feature("登入即可查看候補通知並確認座位")));
-        brand.add(Box.createVerticalGlue());
-        return brand;
-    }
-
-    private JLabel feature(String text) {
-        return UiStyle.label("✓  " + text, Font.PLAIN, 14, Color.WHITE);
+    /** 上方系統名稱列。 */
+    private JComponent buildHeader() {
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.setBackground(UiStyle.PRIMARY);
+        header.setBorder(BorderFactory.createEmptyBorder(18, 32, 18, 32));
+        header.add(left(UiStyle.label("校園自習室座位預約與候補管理系統", Font.BOLD, 20, Color.WHITE)));
+        header.add(Box.createVerticalStrut(4));
+        header.add(left(UiStyle.label("StudySpace", Font.PLAIN, 13, new Color(0xC9D6E5))));
+        return header;
     }
 
     private static JComponent left(JComponent c) {
@@ -116,54 +86,65 @@ public final class LoginFrame extends JFrame {
         return c;
     }
 
-    /** 右側登入表單。 */
-    private JComponent buildFormPanel() {
-        JPanel wrap = new JPanel(new BorderLayout());
-        wrap.setBackground(UiStyle.SURFACE);
-        wrap.setBorder(BorderFactory.createEmptyBorder(40, 56, 24, 56));
+    /** 中間的登入框與下方說明。 */
+    private JComponent buildBody() {
+        JPanel box = new JPanel();
+        box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
+        box.setBackground(UiStyle.SURFACE);
+        box.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UiStyle.BORDER),
+                BorderFactory.createEmptyBorder(0, 0, 28, 0)));
+
+        JLabel boxTitle = UiStyle.label("使用者登入", Font.BOLD, 15, UiStyle.TEXT);
+        boxTitle.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, UiStyle.BORDER),
+                BorderFactory.createEmptyBorder(12, 28, 12, 28)));
+        boxTitle.setOpaque(true);
+        boxTitle.setBackground(new Color(0xF7F8FA));
+        boxTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+        box.add(left(boxTitle));
 
         JPanel form = UiStyle.clear(null);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-
-        form.add(left(UiStyle.title("歡迎回來")));
-        form.add(Box.createVerticalStrut(6));
-        form.add(left(UiStyle.hint("請輸入學號（或管理員帳號）與密碼登入")));
-        form.add(Box.createVerticalStrut(30));
-
-        form.add(left(UiStyle.label("帳號", Font.BOLD, 13, UiStyle.TEXT)));
+        form.setBorder(BorderFactory.createEmptyBorder(24, 28, 0, 28));
+        form.add(left(UiStyle.label("帳號（學號）", Font.PLAIN, 13, UiStyle.TEXT)));
         form.add(Box.createVerticalStrut(6));
         form.add(left(styleInput(accountField)));
-        form.add(Box.createVerticalStrut(16));
-        form.add(left(UiStyle.label("密碼", Font.BOLD, 13, UiStyle.TEXT)));
+        form.add(Box.createVerticalStrut(14));
+        form.add(left(UiStyle.label("密碼", Font.PLAIN, 13, UiStyle.TEXT)));
         form.add(Box.createVerticalStrut(6));
         form.add(left(styleInput(passwordField)));
-        form.add(Box.createVerticalStrut(8));
+        form.add(Box.createVerticalStrut(6));
         form.add(left(errorLabel));
-        form.add(Box.createVerticalStrut(12));
+        form.add(Box.createVerticalStrut(10));
 
         JButton loginButton = UiStyle.primary("登入");
-        loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
-        loginButton.setPreferredSize(new Dimension(0, 46));
+        loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        loginButton.setPreferredSize(new Dimension(0, 40));
         loginButton.addActionListener(e -> doLogin());
         getRootPane().setDefaultButton(loginButton); // 按 Enter 即可登入
         form.add(left(loginButton));
+        form.setAlignmentX(Component.LEFT_ALIGNMENT);
+        box.add(form);
 
-        // 表單在右側垂直置中
+        JPanel column = UiStyle.clear(null);
+        column.setLayout(new BoxLayout(column, BoxLayout.Y_AXIS));
+        box.setAlignmentX(Component.LEFT_ALIGNMENT);
+        column.add(box);
+        column.add(Box.createVerticalStrut(12));
+        column.add(left(UiStyle.hint("忘記密碼或帳號無法使用，請洽自習室管理員。")));
+        column.setPreferredSize(new Dimension(380, column.getPreferredSize().height));
+
         JPanel center = UiStyle.clear(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.weightx = 1;
-        center.add(form, c);
-        wrap.add(center, BorderLayout.CENTER);
+        center.add(column, new GridBagConstraints());
 
-        JPanel footer = UiStyle.clear(new BorderLayout());
-        footer.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, UiStyle.BORDER),
-                BorderFactory.createEmptyBorder(14, 0, 0, 0)));
-        footer.add(UiStyle.hint("忘記密碼或帳號無法使用，請洽自習室管理員。"), BorderLayout.WEST);
-        footer.add(UiStyle.hint("© StudySpace"), BorderLayout.EAST);
-        wrap.add(footer, BorderLayout.SOUTH);
-        return wrap;
+        JPanel body = UiStyle.clear(new BorderLayout());
+        body.add(center, BorderLayout.CENTER);
+        JLabel copyright = UiStyle.hint("© StudySpace");
+        copyright.setHorizontalAlignment(JLabel.CENTER);
+        copyright.setBorder(BorderFactory.createEmptyBorder(0, 0, 16, 0));
+        body.add(copyright, BorderLayout.SOUTH);
+        return body;
     }
 
     private JComponent styleInput(JTextField field) {

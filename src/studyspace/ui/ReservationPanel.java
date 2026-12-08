@@ -179,16 +179,16 @@ public final class ReservationPanel extends JPanel {
         }
 
         if (started) {
-            statusPill.setText("● 此時段已經開始，無法預約");
+            statusPill.setText("此時段已開始，無法預約");
             statusPill.setColors(new Color(0xF3F4F6), UiStyle.MUTED);
             waitlistButton.setVisible(false);
         } else if (free > 0) {
-            statusPill.setText("● 可預約 " + free + " / 共 " + seats.size() + " 個座位");
+            statusPill.setText("可預約 " + free + " / 共 " + seats.size() + " 個座位");
             statusPill.setColors(UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
             waitlistButton.setVisible(false);
         } else {
             // C39：額滿時才提供登記候補
-            statusPill.setText("● 此時段已額滿");
+            statusPill.setText("此時段已額滿");
             statusPill.setColors(UiStyle.DANGER_SOFT, UiStyle.DANGER);
             waitlistButton.setVisible(true);
         }
@@ -231,7 +231,7 @@ public final class ReservationPanel extends JPanel {
                 + "\n\n請於時段開始後 15 分鐘內登入並按「報到」，時段開始前不可報到。";
         // C43：此時段有自己的有效候補 → 先提醒
         if (reservationService.hasActiveWaitlistAt(studentId, d.date(), slot.slotNo())) {
-            msg += "\n\n⚠ 您在此時段有候補，預約成功後將自動取消該候補。";
+            msg += "\n\n注意：您在此時段已登記候補，預約成功後該候補將自動取消。";
         }
         int ok = JOptionPane.showConfirmDialog(this, msg, "確認預約", JOptionPane.OK_CANCEL_OPTION);
         if (ok != JOptionPane.OK_OPTION) {
