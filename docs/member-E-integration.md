@@ -69,7 +69,7 @@ Windows 將 `out:lib/*` 改為 `out;lib/*`。
 2. **停用帳號（C53）**只取消尚未報到（RESERVED）的預約；正在使用中（CHECKED_IN）的預約保留到時段結束。
 3. **停用座位、停用帳號**的原因為選填（README 只規定取消預約須填原因）；未填寫記為「（未填寫）」。
 4. 停用座位取消保留時，額外發一則系統通知給受影響的候補者（README 未要求，但不違反規則）。
-5. **ReservationStatus.EXPIRED 未使用**：C17 保證報到期限不晚於時段結束，所以「時段結束仍未報到」一定已過報到期限，Lifecycle 一律記為 NO_SHOW。EXPIRED 目前是多餘的狀態；畫 State-chart 時請全組決定要刪除還是保留。
+5. **已刪除 ReservationStatus.EXPIRED**（`ReservationStatus.java` 與 `BackendSchema.java` reservations 表的允許狀態）：C17 保證報到期限不晚於時段結束，所以「時段結束仍未報到」一定已過報到期限，Lifecycle 一律記為 NO_SHOW，EXPIRED 永遠不會被使用。候補保留的 `HoldStatus.EXPIRED` 有在使用，保留不變。舊版程式建立的資料庫仍允許此值但不會被寫入，可直接使用，也可刪除 `data/studyspace.db` 讓程式重建。
 6. 首次啟動自動建立 TEST ONLY 帳號（只在完全沒有帳號時）。正式交付時若不希望有預設帳號，可移除 `SqliteLauncher` 第 2 步。
 7. 一般查詢（重新整理畫面）仍在畫面執行緒執行（本機 SQLite 很快）；會寫入資料或驗證密碼的操作才放到背景執行緒。
 

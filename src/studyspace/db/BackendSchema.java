@@ -43,7 +43,7 @@ final class BackendSchema {
                     check_in_deadline TEXT NOT NULL,
                     checked_in_at TEXT,
                     source_hold_id INTEGER UNIQUE REFERENCES temporary_seat_holds(hold_id),
-                    status TEXT NOT NULL CHECK(status IN ('RESERVED','CHECKED_IN','CANCELLED','NO_SHOW','COMPLETED','EXPIRED'))
+                    status TEXT NOT NULL CHECK(status IN ('RESERVED','CHECKED_IN','CANCELLED','NO_SHOW','COMPLETED'))
                 )
                 """);
             s.executeUpdate("""

@@ -31,7 +31,7 @@ DomainSmokeTest 已於本環境實際通過（JDK 21，--release 17）。Phase 2
 ## 實作取捨與整合限制
 - package `studyspace.domain` 是本次選定的命名。九個 Entity 是可獨立測試的記憶體領域物件，不是 JDBC Row Records。物件建構時加入關聯集合；DAO 若要載入物件圖，須確保相同 ID 使用相同實例並完整載入相關紀錄。不要使用不完整或過時的集合做資料庫交易決策。
 - WaitlistEntry 透過 waitlist 取得 studyRoom/date/timeSlot，符合圖中的衍生屬性。Waitlist 按 (room,date,slot) 分組，未新增資料表。getPosition 對非等待項目回傳 0（UI 仍應顯示無順位）。
-- 狀態 Enum 沿用 Phase 2 SQLite CHECK 值，NO_SHOW 與 EXPIRED 最終使用範圍仍與 D/E 確認。updateStatus 是記憶體更新，非完整狀態機；跨物件轉換、持久化、釋出遞補都須在 Lifecycle/Controller 單一交易中執行。
+- 狀態 Enum 沿用 Phase 2 SQLite CHECK 值。（組員 E 更新：ReservationStatus 的 EXPIRED 已刪除。依 C17 報到期限不晚於時段結束，未報到的預約一律由 Lifecycle 記為 NO_SHOW，EXPIRED 不會被使用；HoldStatus 的 EXPIRED 保留。）updateStatus 是記憶體更新，非完整狀態機；跨物件轉換、持久化、釋出遞補都須在 Lifecycle/Controller 單一交易中執行。
 - Seat.isAvailable 是保守的占用檢查；尚未經 Lifecycle 處理的 RESERVED/CHECKED_IN/PENDING 狀態仍阻擋座位，以免逾時後跳過候補優先規則。普通預約還需檢查日期、時段、學生資格等。isActive/isPending 則會判斷時間是否已失效；應先同步 Lifecycle。
 - C55 在「確認時間恰好等於時段開始」尚未有團隊明確決議，獨立方法暫時拒絕計算並拋出 IllegalArgumentException，不把例外當作正式系統決策。這個候補期限方法尚未接入正式流程；D/E 必須先確認規則。一般報到時間與期限上限依 C15/C17。
 - 沒有將所有 DAO 改為 Entity Mapper；目前僅串接上述共用時間邏輯。這樣避免破壞已測試的 SQL、外鍵、交易、C43，以及 D 的工作。其他類別在此階段僅可供後續整合與測試使用。
