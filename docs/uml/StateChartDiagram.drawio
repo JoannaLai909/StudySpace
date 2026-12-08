@@ -103,23 +103,47 @@
         <mxCell id="p0-23" value="makeReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="60.0" y="189" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p0-24" value="checkIn()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p0-24" value="Seat booked or" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="60.0" y="237" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-25" value="waitlist offer accepted" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="60.0" y="255" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-26" value="checkIn()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="410.0" y="207" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p0-25" value="processExpired()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p0-27" value="Student checks in" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="410.0" y="237" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-28" value="processExpired()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="760.0" y="207" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p0-26" value="processExpired()" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p0-29" value="Time slot ends" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="760.0" y="237" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-30" value="processExpired()" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="68" y="376" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p0-27" value="disableStudent()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p0-31" value="Check-in deadline passed" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="68" y="394" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-32" value="disableStudent()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="415.0" y="427" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p0-28" value="cancelReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p0-33" value="cancelReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="415.0" y="409" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p0-29" value="cancelReservation(reason)" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p0-34" value="Cancelled before start" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="415.0" y="457" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-35" value="or account disabled" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="415.0" y="475" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-36" value="cancelReservation(reason)" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="752" y="341" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-37" value="Admin cancels with a reason" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="752" y="359" width="260" height="18" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -185,14 +209,14 @@
         </mxCell>
         <mxCell id="p1-18" value="" style="endArrow=open;endSize=10;html=1;rounded=0;strokeColor=#595959;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="400" y="208" as="sourcePoint" />
-            <mxPoint x="780" y="208" as="targetPoint" />
+            <mxPoint x="400" y="202" as="sourcePoint" />
+            <mxPoint x="780" y="202" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="p1-19" value="" style="endArrow=open;endSize=10;html=1;rounded=0;strokeColor=#595959;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="780" y="232" as="sourcePoint" />
-            <mxPoint x="400" y="232" as="targetPoint" />
+            <mxPoint x="780" y="238" as="sourcePoint" />
+            <mxPoint x="400" y="238" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="p1-20" value="" style="endArrow=open;endSize=10;html=1;rounded=0;strokeColor=#595959;" edge="1" parent="1">
@@ -297,56 +321,95 @@
         <mxCell id="p1-33" value="registerWaitlist()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="25.0" y="197" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-34" value="releaseSeat()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="430.0" y="185" width="260" height="18" as="geometry" />
+        <mxCell id="p1-34" value="Student joins" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="25.0" y="227" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-35" value="disableSeat() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="430.0" y="239" width="260" height="18" as="geometry" />
+        <mxCell id="p1-35" value="the waitlist" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="25.0" y="245" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-36" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="430.0" y="257" width="260" height="18" as="geometry" />
+        <mxCell id="p1-36" value="releaseSeat()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="430.0" y="179" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-37" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="880.0" y="197" width="260" height="18" as="geometry" />
+        <mxCell id="p1-37" value="Seat held for this student" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="430.0" y="207" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-38" value="releaseSeat()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="315.0" y="427" width="260" height="18" as="geometry" />
+        <mxCell id="p1-38" value="disableSeat() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="430.0" y="245" width="260" height="18" as="geometry" />
         </mxCell>
         <mxCell id="p1-39" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="430.0" y="263" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-40" value="Seat unavailable, back in queue" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="430.0" y="281" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-41" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="880.0" y="197" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-42" value="Offer accepted," style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="880.0" y="227" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-43" value="reservation created" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="880.0" y="245" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-44" value="releaseSeat()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="315.0" y="427" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-45" value="Not eligible" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="315.0" y="457" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-46" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="610.0" y="427" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-40" value="disableStudent()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-47" value="Not eligible" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="610.0" y="457" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-48" value="disableStudent()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="295.0" y="587" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-41" value="makeReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-49" value="makeReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="295.0" y="569" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-42" value="cancelWaitlist() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-50" value="cancelWaitlist() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="295.0" y="551" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-43" value="disableStudent()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-51" value="Entry cancelled" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="295.0" y="617" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-52" value="disableStudent()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="630.0" y="587" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-44" value="makeReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-53" value="makeReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="630.0" y="569" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-45" value="cancelWaitlist() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-54" value="cancelWaitlist() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="630.0" y="551" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-46" value="processExpired()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-55" value="Entry cancelled" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="630.0" y="617" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-56" value="processExpired()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="275.0" y="747" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-47" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-57" value="Time slot ends" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="275.0" y="777" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-58" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="650.0" y="747" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-48" value="processExpired() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-59" value="processExpired() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="650.0" y="729" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-49" value="processExpired() /" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-60" value="Time slot ends" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="650.0" y="777" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-61" value="processExpired() /" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="937" y="326" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p1-50" value="acceptWaitlistOffer()" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p1-62" value="acceptWaitlistOffer()" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="937" y="344" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-63" value="Not accepted within 15 minutes" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="937" y="362" width="260" height="18" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -437,23 +500,35 @@
         <mxCell id="p2-19" value="releaseSeat()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="75.0" y="197" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p2-20" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p2-20" value="Seat held for 15 minutes" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="75.0" y="227" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2-21" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="500.0" y="197" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p2-21" value="processExpired() /" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p2-22" value="Student accepts" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="500.0" y="227" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2-23" value="processExpired() /" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="168" y="386" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p2-22" value="acceptWaitlistOffer()" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p2-24" value="acceptWaitlistOffer()" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="168" y="404" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p2-23" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p2-25" value="Hold time or slot ended" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="168" y="422" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2-26" value="acceptWaitlistOffer()" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="560.0" y="447" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p2-24" value="disableStudent() / disableSeat() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p2-27" value="disableStudent() / disableSeat() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="560.0" y="429" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p2-25" value="cancelWaitlist() / makeReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p2-28" value="cancelWaitlist() / makeReservation() /" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="560.0" y="411" width="260" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2-29" value="Entry cancelled or seat unusable" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="560.0" y="477" width="260" height="18" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
