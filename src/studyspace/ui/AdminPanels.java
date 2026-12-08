@@ -73,9 +73,7 @@ final class AdminPanels {
             for (int i = 0; i < widths.length; i++) {
                 table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
             }
-            JScrollPane scroll = new JScrollPane(table);
-            scroll.setBorder(BorderFactory.createLineBorder(UiStyle.BORDER));
-            scroll.getViewport().setBackground(UiStyle.SURFACE);
+            JScrollPane scroll = UiStyle.scroll(table);
             card.add(scroll, BorderLayout.CENTER);
             card.add(actions, BorderLayout.SOUTH);
             add(card, BorderLayout.CENTER);
@@ -133,7 +131,7 @@ final class AdminPanels {
 
         SeatsPage(AdminService service, String adminId) {
             super(service, adminId, "座位管理",
-                    "新增、修改、停用座位（C23）。停用前須先取消該座位所有未來預約（C49）；新增或啟用座位視同座位釋出（C58）。",
+                    "新增、修改、停用座位。停用前須先取消該座位所有未來預約；新增或啟用座位時，會依順位保留給候補者。",
                     new String[]{"座位編號", "自習室", "狀態", "未來有效預約"}, new int[]{120, 160, 100, 120});
             UiStyle.styleCombo(roomBox);
             service.getStudyRooms().forEach(roomBox::addItem);
@@ -195,7 +193,7 @@ final class AdminPanels {
         private void disableSelected() {
             SeatAdminView s = selected();
             if (s == null) return;
-            String reason = ask("停用座位 " + s.seatLabel() + " 的原因（可留空）：\n歷史預約紀錄不會刪除（C34）。", "停用座位");
+            String reason = ask("停用座位 " + s.seatLabel() + " 的原因（可留空）：\n歷史預約紀錄不會刪除。", "停用座位");
             if (reason != null) perform("停用座位", () -> service.disableSeat(adminId, s.seatId(), reason));
         }
     }
@@ -208,7 +206,7 @@ final class AdminPanels {
 
         ReservationsPage(AdminService service, String adminId) {
             super(service, adminId, "所有預約",
-                    "查看所有學生的預約（C23）。管理員可隨時取消有效預約（C48），必須填寫原因，系統會通知學生並留下操作紀錄（C33、C51）。",
+                    "查看所有學生的預約。取消有效預約時必須填寫原因，系統會通知學生並留下操作紀錄。",
                     new String[]{"編號", "學生", "自習室", "座位", "日期", "時段", "報到期限", "狀態"},
                     new int[]{50, 130, 110, 70, 130, 140, 100, 90});
             UiStyle.styleCombo(dateBox);
@@ -248,10 +246,10 @@ final class AdminPanels {
             ReservationAdminView r = selected();
             if (r == null) return;
             String reason = ask("取消 " + r.studentName() + " 的預約（" + r.roomName() + " " + r.seatLabel() + "，"
-                    + DATE_LABEL.format(r.date()) + " " + r.slot() + "）\n\n取消原因（必填，C51）：", "管理員取消預約");
+                    + DATE_LABEL.format(r.date()) + " " + r.slot() + "）\n\n取消原因（必填）：", "管理員取消預約");
             if (reason == null) return;
             if (reason.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "管理員取消預約必須填寫原因（C51）。", "管理員取消預約",
+                JOptionPane.showMessageDialog(this, "管理員取消預約必須填寫原因。", "管理員取消預約",
                         JOptionPane.WARNING_MESSAGE);
                 return;
             }
@@ -269,7 +267,7 @@ final class AdminPanels {
 
         StudentsPage(AdminService service, String adminId) {
             super(service, adminId, "學生帳號",
-                    "新增、修改、停用帳號及重設密碼（C50）。停用帳號後無法登入，未來的有效預約與候補一併取消，紀錄保留（C53）。",
+                    "新增、修改、停用帳號及重設密碼。停用後無法登入，未來的有效預約與候補一併取消，紀錄保留。",
                     new String[]{"學號／帳號", "姓名", "狀態"}, new int[]{160, 200, 100});
             button(UiStyle.primary("新增學生"), this::create);
             rename = button(UiStyle.secondary("修改姓名"), this::rename);
@@ -366,7 +364,7 @@ final class AdminPanels {
             StudentAccountView s = selected();
             if (s == null) return;
             String reason = ask("停用 " + s.displayName() + "（" + s.account() + "）\n"
-                    + "此學生未來的有效預約與候補將一併取消（C53）。\n\n停用原因（可留空）：", "停用帳號");
+                    + "此學生未來的有效預約與候補將一併取消。\n\n停用原因（可留空）：", "停用帳號");
             if (reason != null) perform("停用帳號", () -> service.disableStudent(adminId, s.userId(), reason));
         }
     }
@@ -376,7 +374,7 @@ final class AdminPanels {
     static final class ActionsPage extends TablePage<AdminActionView> {
         ActionsPage(AdminService service, String adminId) {
             super(service, adminId, "操作紀錄",
-                    "所有管理員操作都會留下紀錄以供追查（C33）。",
+                    "所有管理員操作都會留下紀錄以供追查。",
                     new String[]{"時間", "管理員", "操作", "對象", "原因／說明"}, new int[]{130, 90, 150, 140, 300});
             JButton reload = UiStyle.secondary("重新整理");
             reload.addActionListener(e -> refresh());
@@ -390,7 +388,16 @@ final class AdminPanels {
         @Override
         Object[] toRow(AdminActionView a) {
             return new Object[]{UiStyle.fmt(a.createdAt()), a.adminId(), actionLabel(a.action()),
-                    a.targetType() + " " + a.targetId(), a.reason()};
+                    targetLabel(a.targetType()) + a.targetId(), a.reason()};
+        }
+
+        private static String targetLabel(String type) {
+            return switch (type == null ? "" : type) {
+                case "SEAT" -> "座位 #";
+                case "RESERVATION" -> "預約 #";
+                case "ACCOUNT" -> "帳號 ";
+                default -> type + " ";
+            };
         }
 
         private static String actionLabel(String action) {

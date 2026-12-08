@@ -46,7 +46,7 @@ public final class ReservationPanel extends JPanel {
     private final JComboBox<StudyRoomView> roomBox = new JComboBox<>();
     private final JComboBox<TimeSlotView> slotBox = new JComboBox<>();
     private final UiStyle.Pill statusPill = new UiStyle.Pill(" ", UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
-    private final JButton waitlistButton = UiStyle.secondary("此時段額滿，登記候補");
+    private final JButton waitlistButton = UiStyle.primary("登記候補");
     private final JPanel seatGrid = new JPanel(new GridLayout(0, 5, 10, 10));
 
     public ReservationPanel(ReservationService reservationService, WaitlistService waitlistService,
@@ -88,7 +88,7 @@ public final class ReservationPanel extends JPanel {
     private JComponent buildHeader() {
         JPanel header = UiStyle.clear(new BorderLayout(0, 4));
         header.add(UiStyle.title("座位預約"), BorderLayout.NORTH);
-        header.add(UiStyle.hint("選擇日期、自習室與時段後，點選一個綠色座位即可預約；每筆預約只能選一個座位（C03）。"),
+        header.add(UiStyle.hint("選擇日期、自習室與時段後，點選一個綠色座位即可預約；每筆預約只能選一個座位。"),
                 BorderLayout.SOUTH);
         return header;
     }
@@ -129,13 +129,19 @@ public final class ReservationPanel extends JPanel {
         JPanel card = UiStyle.card(new BorderLayout(0, 12));
         JPanel head = UiStyle.clear(new BorderLayout());
         head.add(UiStyle.heading("座位狀況"), BorderLayout.WEST);
-        head.add(UiStyle.hint("綠色：可預約　灰色：不可預約"), BorderLayout.EAST);
+        JPanel legend = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 16, 0));
+        legend.add(UiStyle.legend("可預約", UiStyle.SUCCESS_SOFT, new Color(0x86EFAC)));
+        legend.add(UiStyle.legend("我的預約", UiStyle.PRIMARY_SOFT, new Color(0xA5B4FC)));
+        legend.add(UiStyle.legend("已被預約／不可預約", new Color(0xF3F4F6), new Color(0xD1D5DB)));
+        head.add(legend, BorderLayout.EAST);
         card.add(head, BorderLayout.NORTH);
 
         seatGrid.setOpaque(false);
         JPanel holder = UiStyle.clear(new BorderLayout());
         holder.add(seatGrid, BorderLayout.NORTH); // 放 NORTH，座位按鈕才不會被拉得很高
         JScrollPane scroll = new JScrollPane(holder);
+        scroll.getVerticalScrollBar().setUI(new UiStyle.FlatScrollBarUI());
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
@@ -159,9 +165,17 @@ public final class ReservationPanel extends JPanel {
         boolean started = !waitlistService.now().isBefore(d.date().atTime(slot.start()));
         List<SeatView> seats = reservationService.searchSeats(room.roomId(), d.date(), slot.slotNo());
         long free = seats.stream().filter(SeatView::available).count();
+        // 自己在這個時段已預約的座位另外標示
+        java.util.Set<String> mine = new java.util.HashSet<>();
+        for (ReservationService.ReservationView r : reservationService.getMyReservations(studentId)) {
+            if (r.date().equals(d.date()) && r.slot().slotNo() == slot.slotNo() && r.roomName().equals(room.name())
+                    && ("有效預約".equals(r.statusText()) || "已報到".equals(r.statusText()))) {
+                mine.add(r.seatLabel());
+            }
+        }
 
         for (SeatView seat : seats) {
-            seatGrid.add(seatButton(seat, !started && seat.available()));
+            seatGrid.add(seatButton(seat, !started && seat.available(), mine.contains(seat.seatLabel())));
         }
 
         if (started) {
@@ -182,17 +196,23 @@ public final class ReservationPanel extends JPanel {
         seatGrid.repaint();
     }
 
-    private JButton seatButton(SeatView seat, boolean clickable) {
-        JButton b = clickable
-                ? new UiStyle.RoundButton(seat.seatLabel(), UiStyle.SUCCESS_SOFT, new Color(0xBBF7D0),
-                        UiStyle.SUCCESS, new Color(0x86EFAC))
-                : new UiStyle.RoundButton(seat.seatLabel(), new Color(0xF3F4F6), new Color(0xF3F4F6),
-                        UiStyle.MUTED, null);
-        b.setPreferredSize(new Dimension(100, 52));
-        b.setEnabled(clickable);
+    private JButton seatButton(SeatView seat, boolean clickable, boolean mine) {
+        JButton b;
         if (clickable) {
+            b = new UiStyle.RoundButton(seat.seatLabel(), UiStyle.SUCCESS_SOFT, new Color(0xBBF7D0),
+                    UiStyle.SUCCESS, new Color(0x86EFAC));
+            b.setToolTipText("預約座位 " + seat.seatLabel());
             b.addActionListener(e -> reserve(seat.seatLabel()));
+        } else if (mine) {
+            b = new UiStyle.RoundButton(seat.seatLabel() + "（我的預約）", UiStyle.PRIMARY_SOFT, UiStyle.PRIMARY_SOFT,
+                    UiStyle.PRIMARY, new Color(0xA5B4FC));
+            b.setFocusable(false);
+        } else {
+            b = new UiStyle.RoundButton(seat.seatLabel(), new Color(0xF3F4F6), new Color(0xF3F4F6),
+                    UiStyle.MUTED, null);
+            b.setEnabled(false);
         }
+        b.setPreferredSize(new Dimension(100, 52));
         return b;
     }
 

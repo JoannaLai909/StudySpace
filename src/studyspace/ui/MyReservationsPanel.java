@@ -53,7 +53,7 @@ public final class MyReservationsPanel extends JPanel {
 
         JPanel header = UiStyle.clear(new BorderLayout(0, 4));
         header.add(UiStyle.title("我的預約"), BorderLayout.NORTH);
-        header.add(UiStyle.hint("查看預約紀錄；時段開始前可以取消（C19）。時段開始後、報到期限前選取預約按「報到」（C54）。"),
+        header.add(UiStyle.hint("查看預約紀錄；時段開始前可以取消。時段開始後、報到期限前，選取預約並按「報到」。"),
                 BorderLayout.SOUTH);
         add(header, BorderLayout.NORTH);
         add(buildTable(), BorderLayout.CENTER);
@@ -76,9 +76,7 @@ public final class MyReservationsPanel extends JPanel {
         for (int i = 0; i < widths.length; i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.setBorder(BorderFactory.createLineBorder(UiStyle.BORDER));
-        scroll.getViewport().setBackground(UiStyle.SURFACE);
+        JScrollPane scroll = UiStyle.scroll(table);
         card.add(scroll, BorderLayout.CENTER);
 
         JPanel actions = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 10, 0));

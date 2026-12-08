@@ -12,7 +12,7 @@ public final class TestAccounts {
     public static void seed(Database db) throws SQLException {
         Transactions.write(db,c -> {
             AccountDao dao = new AccountDao();
-            String[][] rows={{"s001","測試學生甲"},{"s002","測試學生乙"},{"s003","已停用學生"},{"admin","測試管理員"}};
+            String[][] rows={{"s001","王小明"},{"s002","林小華"},{"s003","陳大文"},{"admin","自習室管理員"}};
             for (String[] r : rows) {
                 boolean admin=r[0].equals("admin");
                 char[] password=(admin?"admin123":"test123").toCharArray();

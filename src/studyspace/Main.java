@@ -38,12 +38,9 @@ public final class Main {
             SqliteLauncher.launch(database, new SqliteLifecycle());
         } catch (Exception ex) {
             ex.printStackTrace();
-            String hint = ex instanceof java.sql.SQLException && String.valueOf(ex.getMessage()).contains("No suitable driver")
-                    ? "\n\n找不到 SQLite JDBC，請確認執行時 classpath 含有 lib/*（見 docs/member-E-integration.md）。"
-                    : "";
+            // 詳細原因印在主控台（見上方 printStackTrace）；畫面只顯示給使用者看的訊息
             JOptionPane.showMessageDialog(null,
-                    "無法開啟資料庫：" + database.toAbsolutePath() + "\n" + ex.getMessage() + hint
-                            + "\n\n若只想看畫面，可使用 --demo 參數啟動 DEMO 模式。",
+                    "系統無法開啟資料庫，請確認程式檔案完整後再試一次。\n\n資料庫位置：" + database.toAbsolutePath(),
                     "StudySpace 啟動失敗", JOptionPane.ERROR_MESSAGE);
             System.exit(1);
         }

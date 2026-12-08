@@ -604,10 +604,10 @@ public final class DemoBackend implements AuthService, WaitlistService, Reservat
 
     private void seedDemoData() {
         // TEST ONLY 測試帳號：僅存雜湊值；明文密碼只寫在 docs/member-A-ui.md 供組員測試
-        addAccount("s001", "測試學生甲", Role.STUDENT, "test123");
-        addAccount("s002", "測試學生乙", Role.STUDENT, "test123");
-        addAccount("admin", "測試管理員", Role.ADMIN, "admin123");
-        addAccount("s003", "已停用學生", Role.STUDENT, "test123");
+        addAccount("s001", "王小明", Role.STUDENT, "test123");
+        addAccount("s002", "林小華", Role.STUDENT, "test123");
+        addAccount("admin", "自習室管理員", Role.ADMIN, "admin123");
+        addAccount("s003", "陳大文", Role.STUDENT, "test123");
         accounts.put("s003", accounts.get("s003").disabled()); // C53：測試停用帳號無法登入
 
         LocalDate today = LocalDate.now(clock);

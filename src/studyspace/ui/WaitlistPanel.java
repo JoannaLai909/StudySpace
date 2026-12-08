@@ -163,13 +163,11 @@ public final class WaitlistPanel extends JPanel {
         table.getColumnModel().getColumn(COL_STATUS).setCellRenderer(new StatusRenderer());
         table.getSelectionModel().addListSelectionListener(e -> updateCancelButton());
 
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.setBorder(BorderFactory.createLineBorder(UiStyle.BORDER));
-        scroll.getViewport().setBackground(UiStyle.SURFACE);
+        JScrollPane scroll = UiStyle.scroll(table);
         card.add(scroll, BorderLayout.CENTER);
 
         JPanel actions = UiStyle.clear(new BorderLayout());
-        actions.add(UiStyle.hint("候補順位依登記時間排序（C32）；等待中或保留期間都可以取消（C21）"), BorderLayout.WEST);
+        actions.add(UiStyle.hint("候補順位依登記時間排序；等待中或保留期間都可以取消"), BorderLayout.WEST);
         JPanel right = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         right.add(cancelButton);
         actions.add(right, BorderLayout.EAST);
@@ -209,6 +207,13 @@ public final class WaitlistPanel extends JPanel {
                 return l;
             }
         });
+
+        // 「狀態」欄一律用彩色膠囊標籤，各頁一致
+        for (int i = 0; i < t.getColumnCount(); i++) {
+            if ("狀態".equals(t.getColumnName(i))) {
+                t.getColumnModel().getColumn(i).setCellRenderer(new StatusRenderer());
+            }
+        }
 
         t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
@@ -339,11 +344,12 @@ public final class WaitlistPanel extends JPanel {
     }
 
     /** 狀態欄：依狀態顯示不同顏色的膠囊標籤。 */
-    private static final class StatusRenderer implements javax.swing.table.TableCellRenderer {
+    static final class StatusRenderer implements javax.swing.table.TableCellRenderer {
         private final UiStyle.Pill pill = new UiStyle.Pill("", null, UiStyle.TEXT);
         private final JPanel cell = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 9));
 
         StatusRenderer() {
+            cell.setOpaque(true);
             cell.add(pill);
         }
 
@@ -352,15 +358,8 @@ public final class WaitlistPanel extends JPanel {
                                                        boolean hasFocus, int row, int column) {
             String text = value == null ? "" : value.toString();
             pill.setText(text);
-            if (text.contains("待確認")) {
-                pill.setColors(UiStyle.WARNING_SOFT, UiStyle.WARNING);
-            } else if (text.contains("等待")) {
-                pill.setColors(UiStyle.PRIMARY_SOFT, UiStyle.PRIMARY);
-            } else if (text.contains("已確認")) {
-                pill.setColors(UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
-            } else {
-                pill.setColors(new Color(0xF3F4F6), UiStyle.MUTED);
-            }
+            Color[] colors = UiStyle.statusColors(text);
+            pill.setColors(colors[0], colors[1]);
             cell.setBackground(isSelected ? table.getSelectionBackground() : table.getBackground());
             return cell;
         }

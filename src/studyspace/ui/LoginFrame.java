@@ -28,7 +28,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.util.Arrays;
@@ -41,7 +40,7 @@ public final class LoginFrame extends JFrame {
     private final AuthService authService;
     private final WaitlistService waitlistService;
     private final ReservationService reservationService;
-    /** 管理員服務；DEMO 模式為 null。 */
+    /** 管理員服務；沒有管理員後端時為 null。 */
     private final AdminService adminService;
 
     private final JTextField accountField = new JTextField(18);
@@ -121,14 +120,14 @@ public final class LoginFrame extends JFrame {
     private JComponent buildFormPanel() {
         JPanel wrap = new JPanel(new BorderLayout());
         wrap.setBackground(UiStyle.SURFACE);
-        wrap.setBorder(BorderFactory.createEmptyBorder(44, 40, 28, 40));
+        wrap.setBorder(BorderFactory.createEmptyBorder(40, 56, 24, 56));
 
         JPanel form = UiStyle.clear(null);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 
         form.add(left(UiStyle.title("歡迎回來")));
         form.add(Box.createVerticalStrut(6));
-        form.add(left(UiStyle.hint("請使用學號或管理員帳號登入")));
+        form.add(left(UiStyle.hint("請輸入學號（或管理員帳號）與密碼登入")));
         form.add(Box.createVerticalStrut(30));
 
         form.add(left(UiStyle.label("帳號", Font.BOLD, 13, UiStyle.TEXT)));
@@ -143,80 +142,28 @@ public final class LoginFrame extends JFrame {
         form.add(Box.createVerticalStrut(12));
 
         JButton loginButton = UiStyle.primary("登入");
-        loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        loginButton.setPreferredSize(new Dimension(0, 46));
         loginButton.addActionListener(e -> doLogin());
         getRootPane().setDefaultButton(loginButton); // 按 Enter 即可登入
         form.add(left(loginButton));
-        wrap.add(form, BorderLayout.NORTH);
 
-        wrap.add(buildTestAccounts(), BorderLayout.SOUTH);
-        return wrap;
-    }
-
-    /**
-     * TEST ONLY 測試帳號表：清楚列出角色、帳號、密碼，按「帶入」自動填入。
-     * 這些都是假資料，正式版本會移除。
-     */
-    private JComponent buildTestAccounts() {
-        JPanel box = new UiStyle.RoundPanel(new BorderLayout(0, 10), UiStyle.WARNING_SOFT, null, 12);
-        box.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
-
-        JPanel head = UiStyle.clear(new BorderLayout(0, 2));
-        head.add(UiStyle.label("測試帳號（TEST ONLY，僅供展示）", Font.BOLD, 13, UiStyle.WARNING), BorderLayout.NORTH);
-        head.add(UiStyle.label("按「帶入」會自動填好帳號和密碼，再按「登入」即可", Font.PLAIN, 12, UiStyle.WARNING),
-                BorderLayout.SOUTH);
-        box.add(head, BorderLayout.NORTH);
-
-        JPanel table = UiStyle.clear(new GridBagLayout());
+        // 表單在右側垂直置中
+        JPanel center = UiStyle.clear(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
-        c.anchor = GridBagConstraints.WEST;
-        c.insets = new Insets(3, 0, 3, 14);
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.weightx = 1;
+        center.add(form, c);
+        wrap.add(center, BorderLayout.CENTER);
 
-        String[][] rows = {
-                {"學生甲", "s001", "test123", "一般學生"},
-                {"學生乙", "s002", "test123", "一般學生"},
-                {"學生丙", "s003", "test123", "已停用，用來測試無法登入"},
-                {"管理員", "admin", "admin123", "管理座位、預約與學生帳號"},
-        };
-        String[] headers = {"身分", "帳號", "密碼", "說明", ""};
-        for (int col = 0; col < headers.length; col++) {
-            c.gridx = col;
-            c.gridy = 0;
-            table.add(UiStyle.label(headers[col], Font.BOLD, 12, UiStyle.MUTED), c);
-        }
-        for (int r = 0; r < rows.length; r++) {
-            String[] row = rows[r];
-            c.gridy = r + 1;
-            c.gridx = 0; table.add(UiStyle.label(row[0], Font.BOLD, 13, UiStyle.TEXT), c);
-            c.gridx = 1; table.add(mono(row[1]), c);
-            c.gridx = 2; table.add(mono(row[2]), c);
-            c.gridx = 3; table.add(UiStyle.label(row[3], Font.PLAIN, 12, UiStyle.MUTED), c);
-            c.gridx = 4; c.insets = new Insets(3, 0, 3, 0);
-            JButton fill = UiStyle.secondary("帶入");
-            fill.setFont(UiStyle.font(Font.BOLD, 12));
-            fill.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
-            fill.addActionListener(e -> {
-                accountField.setText(row[1]);
-                passwordField.setText(row[2]);
-                errorLabel.setText(" ");
-                getRootPane().getDefaultButton().requestFocusInWindow();
-            });
-            table.add(fill, c);
-            c.insets = new Insets(3, 0, 3, 14);
-        }
-        // 右側空白欄吃掉多餘寬度，讓表格靠左對齊
-        c.gridx = 5; c.gridy = 0; c.weightx = 1;
-        table.add(Box.createHorizontalGlue(), c);
-        box.add(table, BorderLayout.CENTER);
-        return box;
-    }
-
-    /** 帳號、密碼用等寬字型顯示，避免 0/O、1/l 看錯。 */
-    private static JLabel mono(String text) {
-        JLabel l = new JLabel(text);
-        l.setFont(new Font(Font.MONOSPACED, Font.BOLD, 14));
-        l.setForeground(UiStyle.TEXT);
-        return l;
+        JPanel footer = UiStyle.clear(new BorderLayout());
+        footer.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, UiStyle.BORDER),
+                BorderFactory.createEmptyBorder(14, 0, 0, 0)));
+        footer.add(UiStyle.hint("忘記密碼或帳號無法使用，請洽自習室管理員。"), BorderLayout.WEST);
+        footer.add(UiStyle.hint("© StudySpace"), BorderLayout.EAST);
+        wrap.add(footer, BorderLayout.SOUTH);
+        return wrap;
     }
 
     private JComponent styleInput(JTextField field) {
@@ -271,8 +218,7 @@ public final class LoginFrame extends JFrame {
             }
             case ADMIN -> {
                 if (adminService == null) {
-                    JOptionPane.showMessageDialog(this,
-                            "DEMO 模式沒有管理員功能。\n請以正式 SQLite 模式啟動（不加 --demo）。",
+                    JOptionPane.showMessageDialog(this, "目前無法使用管理員功能。",
                             "管理員", JOptionPane.INFORMATION_MESSAGE);
                     return;
                 }

@@ -158,6 +158,109 @@ public final class UiStyle {
         return p;
     }
 
+    /** 規則編號（例如「（C18）」「依 C58」）只給開發與報告對照用，不顯示在正式畫面上。 */
+    private static final java.util.regex.Pattern RULE_CODES = java.util.regex.Pattern.compile(
+            "\\s*[（(]\\s*(?:必填[，,、]\\s*)?C\\d+(?:\\s*[／/、,，]\\s*C\\d+)*\\s*[）)]"
+                    + "|依\\s*C\\d+\\s*|C\\d+[：:]\\s*");
+
+    /** 移除訊息中的規則編號，讓畫面上的文字適合直接給使用者看。 */
+    public static String clean(String text) {
+        return text == null ? null : RULE_CODES.matcher(text).replaceAll("");
+    }
+
+    /** 依狀態文字決定膠囊標籤顏色：{背景, 文字}。 */
+    public static Color[] statusColors(String text) {
+        String t = text == null ? "" : text;
+        if (t.contains("待確認") || t.contains("保留中")) return new Color[]{WARNING_SOFT, WARNING};
+        if (t.contains("未報到") || t.equals("停用")) return new Color[]{DANGER_SOFT, DANGER};
+        if (t.contains("等待") || t.contains("已報到")) return new Color[]{PRIMARY_SOFT, PRIMARY};
+        if (t.contains("有效") || t.contains("已確認") || t.equals("啟用")) return new Color[]{SUCCESS_SOFT, SUCCESS};
+        return new Color[]{new Color(0xF3F4F6), MUTED};
+    }
+
+    /** 圖例用的小色塊加文字。 */
+    public static JComponent legend(String text, Color fill, Color line) {
+        JLabel l = label(text, Font.PLAIN, 12, MUTED);
+        l.setIcon(new javax.swing.Icon() {
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                antialias(g2);
+                g2.setColor(fill);
+                g2.fillRoundRect(x, y, 14, 14, 5, 5);
+                if (line != null) {
+                    g2.setColor(line);
+                    g2.drawRoundRect(x, y, 13, 13, 5, 5);
+                }
+                g2.dispose();
+            }
+
+            @Override
+            public int getIconWidth() { return 14; }
+
+            @Override
+            public int getIconHeight() { return 14; }
+        });
+        l.setIconTextGap(6);
+        return l;
+    }
+
+    /** 表格外框與扁平捲軸（取代預設的立體捲軸）。 */
+    public static javax.swing.JScrollPane scroll(Component view) {
+        javax.swing.JScrollPane sp = new javax.swing.JScrollPane(view);
+        sp.setBorder(new RoundBorder(BORDER, 10));
+        sp.getViewport().setBackground(SURFACE);
+        sp.setBackground(SURFACE);
+        sp.getVerticalScrollBar().setUI(new FlatScrollBarUI());
+        sp.getHorizontalScrollBar().setUI(new FlatScrollBarUI());
+        sp.getVerticalScrollBar().setUnitIncrement(16);
+        javax.swing.JPanel corner = new javax.swing.JPanel();
+        corner.setBackground(new Color(0xF9FAFB));
+        sp.setCorner(javax.swing.ScrollPaneConstants.UPPER_RIGHT_CORNER, corner);
+        return sp;
+    }
+
+    /** 細的圓角捲軸。 */
+    static final class FlatScrollBarUI extends javax.swing.plaf.basic.BasicScrollBarUI {
+        @Override
+        protected void configureScrollBarColors() {
+            thumbColor = new Color(0xCBD5E1);
+            trackColor = SURFACE;
+        }
+
+        @Override
+        protected JButton createDecreaseButton(int orientation) { return zeroButton(); }
+
+        @Override
+        protected JButton createIncreaseButton(int orientation) { return zeroButton(); }
+
+        private static JButton zeroButton() {
+            JButton b = new JButton();
+            b.setPreferredSize(new Dimension(0, 0));
+            b.setMinimumSize(new Dimension(0, 0));
+            b.setMaximumSize(new Dimension(0, 0));
+            return b;
+        }
+
+        @Override
+        protected void paintTrack(Graphics g, JComponent c, java.awt.Rectangle r) {
+            g.setColor(SURFACE);
+            g.fillRect(r.x, r.y, r.width, r.height);
+        }
+
+        @Override
+        protected void paintThumb(Graphics g, JComponent c, java.awt.Rectangle r) {
+            if (r.isEmpty() || !scrollbar.isEnabled()) {
+                return;
+            }
+            Graphics2D g2 = (Graphics2D) g.create();
+            antialias(g2);
+            g2.setColor(isDragging ? new Color(0x94A3B8) : thumbColor);
+            g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 8, 8);
+            g2.dispose();
+        }
+    }
+
     public static String fmt(LocalDateTime t) {
         return t == null ? "" : DATE_TIME.format(t);
     }

@@ -1,6 +1,5 @@
 package studyspace.ui;
 
-import studyspace.ui.demo.DemoControls;
 import studyspace.ui.port.ReservationService;
 import studyspace.ui.port.WaitlistService;
 
@@ -11,7 +10,6 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
@@ -108,12 +106,6 @@ public final class StudentMainFrame extends JFrame {
         bar.add(brand, BorderLayout.WEST);
 
         JPanel right = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 12, 0));
-        if (service instanceof DemoControls demo) {
-            JButton demoButton = UiStyle.secondary("DEMO：模擬座位釋出");
-            demoButton.setForeground(UiStyle.WARNING);
-            demoButton.addActionListener(e -> simulateRelease(demo));
-            right.add(demoButton);
-        }
         JPanel who = UiStyle.clear(null);
         who.setLayout(new BoxLayout(who, BoxLayout.Y_AXIS));
         who.add(UiStyle.label(displayName, Font.BOLD, 14, UiStyle.TEXT));
@@ -177,16 +169,6 @@ public final class StudentMainFrame extends JFrame {
         waitlistPanel.refresh();
         notificationPanel.refresh();
         notificationNav.setBadge(notificationPanel.pendingHoldCount());
-    }
-
-    private void simulateRelease(DemoControls demo) {
-        WaitlistPanel.Selection s = waitlistPanel.currentSelection();
-        String msg = demo.simulateSeatRelease(s.roomId(), s.date(), s.slotNo());
-        JOptionPane.showMessageDialog(this,
-                "依「候補登記」頁目前選擇的自習室／日期／時段：\n" + msg
-                        + "\n\n（DEMO ONLY：正式的釋出與遞補邏輯由組員 D 實作）",
-                "DEMO ONLY", JOptionPane.INFORMATION_MESSAGE);
-        refreshAll();
     }
 
     private void logout() {

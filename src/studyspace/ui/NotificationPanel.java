@@ -81,7 +81,7 @@ public final class NotificationPanel extends JPanel {
 
         JPanel header = UiStyle.clear(new BorderLayout(0, 4));
         header.add(UiStyle.title("候補通知"), BorderLayout.NORTH);
-        header.add(UiStyle.hint("通知只在登入系統後顯示（C11）。候補保留須於 15 分鐘內確認（C09）；報到期限依確認時間而定（C55）。"),
+        header.add(UiStyle.hint("候補保留須於 15 分鐘內確認；確認後的報到期限依確認時間而定。"),
                 BorderLayout.SOUTH);
         add(header, BorderLayout.NORTH);
 
@@ -110,6 +110,7 @@ public final class NotificationPanel extends JPanel {
             }
         });
         JScrollPane scroll = new JScrollPane(list);
+        scroll.getVerticalScrollBar().setUI(new UiStyle.FlatScrollBarUI());
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.getViewport().setBackground(UiStyle.SURFACE);
         card.add(scroll, BorderLayout.CENTER);

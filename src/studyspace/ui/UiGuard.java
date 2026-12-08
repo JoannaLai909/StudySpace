@@ -2,6 +2,7 @@ package studyspace.ui;
 
 import studyspace.ui.port.AuthService.LoginResult;
 import studyspace.ui.port.WaitlistService.ActionResult;
+import studyspace.ui.port.WaitlistService.NotificationView;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -50,7 +51,7 @@ public final class UiGuard {
                 return method.invoke(target, args);
             }
             try {
-                return method.invoke(target, args);
+                return clean(method.invoke(target, args));
             } catch (InvocationTargetException ex) {
                 Throwable cause = ex.getCause();
                 if (cause instanceof Error error) {
@@ -71,6 +72,25 @@ public final class UiGuard {
                 throw cause; // 例如 now()：沒有安全的預設值
             }
         }
+    }
+
+    /** 後端訊息中的規則編號（例如「（C18）」）不顯示給使用者，見 {@link UiStyle#clean(String)}。 */
+    private static Object clean(Object value) {
+        if (value instanceof ActionResult r) {
+            return new ActionResult(r.success(), UiStyle.clean(r.message()));
+        }
+        if (value instanceof LoginResult r) {
+            return new LoginResult(r.success(), UiStyle.clean(r.message()), r.userId(), r.displayName(), r.role());
+        }
+        if (value instanceof List<?> list && !list.isEmpty() && list.get(0) instanceof NotificationView) {
+            return list.stream().map(o -> {
+                NotificationView n = (NotificationView) o;
+                return new NotificationView(n.notificationId(), n.createdAt(), UiStyle.clean(n.title()),
+                        UiStyle.clean(n.message()), n.holdId(), n.entryId(), n.seatLabel(), n.holdExpirationTime(),
+                        n.actionable());
+            }).toList();
+        }
+        return value;
     }
 
     static String describe(Throwable t) {
