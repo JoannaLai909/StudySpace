@@ -901,40 +901,41 @@ AI 不可代替組員完成：
 
 ## 🚀 17. 安裝及執行方式
 
-目前為開發階段。以下為目前可執行的部分（組員 A 的登入、候補登記、候補通知畫面）；SQLite 初始化與其他畫面待組員 C、B、D、E 完成後補充。
+目前預設啟動正式 SQLite 後端（組員 E 整合）；完整說明見 `docs/member-E-integration.md`。
 
 ### 17.1 環境需求
 
 - Java 17 以上（開發時使用 Java 21）
-- 不需要額外套件（介面使用 Java 內建 Swing）
+- `lib/` 內的 SQLite JDBC 與 SLF4J 三個 JAR（下載指令見 `docs/member-C-backend.md` §2）；只用 `--demo` 模式則不需要
 
 ### 17.2 編譯與執行
 
 在專案根目錄執行：
 
 ```bash
-javac -encoding UTF-8 -d out $(find src -name '*.java')
-java -cp out studyspace.Main
+javac --release 17 -encoding UTF-8 -cp 'lib/*' -d out $(find src tests -name '*.java')
+java -cp 'out:lib/*' studyspace.Main            # 正式 SQLite（data/studyspace.db）
+java -cp 'out:lib/*' studyspace.Main --demo     # DEMO ONLY 記憶體假資料
 ```
+
+Windows 將 `out:lib/*` 改為 `out;lib/*`。第一次啟動時若資料庫沒有任何帳號，會自動建立下方的測試帳號。
 
 ### 17.3 測試帳號（TEST ONLY）
 
 | 帳號 | 密碼 | 說明 |
 |---|---|---|
-| s001 | test123 | 學生，登入後有一筆待確認的候補保留 |
+| s001 | test123 | 學生（`--demo` 模式登入後有一筆待確認的候補保留） |
 | s002 | test123 | 學生 |
 | s003 | test123 | 已停用的學生帳號，用來測試無法登入（C53） |
-| admin | admin123 | 管理員（管理員畫面尚未整合） |
+| admin | admin123 | 管理員（座位、預約、學生帳號管理；`--demo` 模式不提供） |
 
 登入畫面下方也列有測試帳號，按「帶入」即可自動填入。程式內只保存密碼雜湊值。
 
 ### 17.4 待補充
 
-- SQLite 初始化方法（組員 C）
-- 預約、報到、管理員畫面的操作方式（組員 B、D、E）
 - 系統展示操作流程（依核心用例 Make Reservation 的 Activity Diagram）
 
-詳細說明見 `docs/member-A-ui.md`。
+各部分說明見 `docs/member-A-ui.md`、`docs/member-B-reservation.md`、`docs/member-C-backend.md`、`docs/member-D.md`、`docs/member-E-integration.md`。
 
 ---
 
