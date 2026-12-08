@@ -120,10 +120,10 @@ public final class ReservationController implements ReservationService {
                 return ActionResult.ok(
                     "預約成功！\n"
                     + "預約編號：" + id
-                    + "\n自習室：" + roomId
+                    + "\n自習室：" + BackendContext.roomName(c, x.catalog, roomId)
                     + " 座位：" + seat.label()
-                    + "\n日期：" + date + " Slot " + slotNo
-                    + "\n請於 " + deadline + " 前報到。"
+                    + "\n日期：" + date + " " + BackendContext.slotView(slot)
+                    + "\n請於時段開始後、" + BackendContext.display(deadline) + " 前登入並按「報到」。"
                     + (own.isEmpty() ? "" : "\n同時段候補已自動取消。")
                 );
             });
@@ -160,7 +160,8 @@ public final class ReservationController implements ReservationService {
                         BackendContext.reservationLabel(r.status()),
                         "RESERVED".equals(r.status())
                             && !BackendContext.domainSlot(s)
-                                .hasStarted(r.date(), now)
+                                .hasStarted(r.date(), now),
+                        checkInOpen(r, s, now)
                     ));
                 }
 
@@ -214,5 +215,55 @@ public final class ReservationController implements ReservationService {
                 "取消未完成，資料庫交易已取消。"
             );
         }
+    }
+
+    /**
+     * Check In（C54）。C37：時段開始前不可報到；C15／C55：期限已存於 check_in_deadline；
+     * C45／C46：到達期限那一秒即逾時。逾時的預約在 processExpired 中由 Lifecycle 轉為 NO_SHOW。
+     */
+    @Override
+    public ActionResult checkIn(String studentId, long reservationId) {
+        try {
+            return x.run((c, now) -> {
+                if (!x.accounts.enabledStudent(c, studentId))
+                    return ActionResult.fail("學生帳號無效或已停用");
+
+                var r = x.reservations.findOwned(c, studentId, reservationId).orElse(null);
+                if (r == null)
+                    return ActionResult.fail("找不到此預約");
+                if ("CHECKED_IN".equals(r.status()))
+                    return ActionResult.fail("此預約已完成報到");
+                if (!"RESERVED".equals(r.status()))
+                    return ActionResult.fail("此預約目前狀態為「"
+                        + BackendContext.reservationLabel(r.status()) + "」，無法報到");
+
+                var s = x.catalog.slot(c, r.slotNo()).orElseThrow();
+                var slot = BackendContext.domainSlot(s);
+                if (!slot.hasStarted(r.date(), now))
+                    return ActionResult.fail("時段尚未開始，不可提前報到（C37）。\n可報到時間："
+                        + BackendContext.display(slot.getStartDateTime(r.date())) + " 起");
+                if (!now.isBefore(r.deadline()) || slot.hasEnded(r.date(), now))
+                    return ActionResult.fail("已超過報到期限（C15／C45）");
+
+                if (!x.reservations.checkIn(c, r.id(), now))
+                    throw new SQLException("Reservation state changed");
+
+                return ActionResult.ok("報到成功！\n" + r.roomName() + " 座位 " + r.seatLabel()
+                    + "\n報到時間：" + BackendContext.display(now));
+            });
+        } catch (SQLException ex) {
+            return ActionResult.fail("報到未完成，資料庫交易已取消。");
+        }
+    }
+
+    private static boolean checkInOpen(
+            studyspace.dao.ReservationDao.Row r,
+            studyspace.dao.CatalogDao.SlotRow s,
+            LocalDateTime now) {
+        var slot = BackendContext.domainSlot(s);
+        return "RESERVED".equals(r.status())
+            && slot.hasStarted(r.date(), now)
+            && !slot.hasEnded(r.date(), now)
+            && now.isBefore(r.deadline());
     }
 }

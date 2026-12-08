@@ -21,7 +21,7 @@ public interface ReservationService {
     /** 學生自己的一筆預約（Reservation Record）。 */
     record ReservationView(long reservationId, String roomName, String seatLabel, LocalDate date,
                            TimeSlotView slot, LocalDateTime checkInDeadline,
-                           String statusText, boolean cancellable) { }
+                           String statusText, boolean cancellable, boolean checkInAllowed) { }
 
     /** Search Seats：列出該自習室所有座位，並標示是否可預約。 */
     List<SeatView> searchSeats(String roomId, LocalDate date, int slotNo);
@@ -37,4 +37,7 @@ public interface ReservationService {
 
     /** Cancel Reservation（學生）：C19 只能在時段開始前取消。 */
     ActionResult cancelReservation(String studentId, long reservationId);
+
+    /** Check In（C54）：學生登入後在自己的預約上按「報到」；依 C15／C16／C37／C45／C55 檢查報到時間。 */
+    ActionResult checkIn(String studentId, long reservationId);
 }

@@ -375,12 +375,18 @@ public final class DemoBackend implements AuthService, WaitlistService, Reservat
                         status = "已失效";
                     } else if (!now.isBefore(end)) {
                         status = "已結束";        // C41：時段結束自動完成
+                    } else if (r.checkedIn) {
+                        status = "已報到";
+                    } else if (!now.isBefore(r.checkInDeadline)) {
+                        status = "逾時未報到";
                     } else {
                         status = "有效預約";
                     }
-                    boolean cancellable = r.active && now.isBefore(start); // C19
+                    boolean cancellable = r.active && !r.checkedIn && now.isBefore(start); // C19
+                    boolean checkInAllowed = r.active && !r.checkedIn && !now.isBefore(start)
+                            && now.isBefore(r.checkInDeadline) && now.isBefore(end);
                     return new ReservationView(r.id, room(r.roomId).name(), r.seatLabel, r.date,
-                            slot(r.slotNo), r.checkInDeadline, status, cancellable);
+                            slot(r.slotNo), r.checkInDeadline, status, cancellable, checkInAllowed);
                 })
                 .toList();
     }
@@ -406,6 +412,30 @@ public final class DemoBackend implements AuthService, WaitlistService, Reservat
         releaseSeat(r);       // Cancel Reservation <<include>> Release Seat
         return ActionResult.ok("已取消預約：" + room(r.roomId).name() + " " + r.seatLabel
                 + "（" + r.date + " Slot " + r.slotNo + "）。");
+    }
+
+    /** Check In（C54，DEMO ONLY）：C37 不可提前、C45 期限當下即逾時。 */
+    @Override
+    public ActionResult checkIn(String studentId, long reservationId) {
+        processExpiredRecords();
+        DemoReservation r = reservations.stream()
+                .filter(x -> x.id == reservationId && x.studentId.equals(studentId))
+                .findFirst().orElse(null);
+        if (r == null || !r.active) {
+            return ActionResult.fail("找不到可報到的預約。");
+        }
+        if (r.checkedIn) {
+            return ActionResult.fail("此預約已完成報到。");
+        }
+        LocalDateTime now = now();
+        if (now.isBefore(r.date.atTime(slot(r.slotNo).start()))) {
+            return ActionResult.fail("時段尚未開始，不可提前報到（C37）。");
+        }
+        if (!now.isBefore(r.checkInDeadline) || !now.isBefore(r.date.atTime(slot(r.slotNo).end()))) {
+            return ActionResult.fail("已超過報到期限（C15／C45）。");
+        }
+        r.checkedIn = true;
+        return ActionResult.ok("報到成功！" + room(r.roomId).name() + " " + r.seatLabel);
     }
 
     /**
@@ -734,6 +764,8 @@ public final class DemoBackend implements AuthService, WaitlistService, Reservat
         boolean active = true;
         /** 組員 B：學生主動取消（用來和其他原因的失效區分顯示）。 */
         boolean cancelled = false;
+        /** C54：已報到。 */
+        boolean checkedIn = false;
 
         DemoReservation(long id, String studentId, String roomId, LocalDate date, int slotNo, String seatLabel,
                         LocalDateTime checkInDeadline) {

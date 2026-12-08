@@ -60,7 +60,7 @@ public final class StudentMainFrame extends JFrame {
         waitlistPanel = new WaitlistPanel(service, studentId, this::refreshAll);
         notificationPanel = new NotificationPanel(service, studentId, this::refreshAll);
         reserveNav = new NavItem("座位預約", "查詢座位並預約", () -> show(PAGE_RESERVE));
-        myReservationsNav = new NavItem("我的預約", "查看與取消預約", () -> show(PAGE_MY_RESERVATIONS));
+        myReservationsNav = new NavItem("我的預約", "查看、報到與取消", () -> show(PAGE_MY_RESERVATIONS));
         waitlistNav = new NavItem("候補登記", "登記與管理我的候補", () -> show(PAGE_WAITLIST));
         notificationNav = new NavItem("候補通知", "查看座位保留並確認", () -> show(PAGE_NOTIFICATION));
 
@@ -147,7 +147,7 @@ public final class StudentMainFrame extends JFrame {
         side.add(notificationNav);
         side.add(Box.createVerticalGlue());
 
-        JLabel note = UiStyle.hint("<html>報到功能<br>由其他組員負責</html>");
+        JLabel note = UiStyle.hint("<html>報到：時段開始後到<br>「我的預約」按「報到」</html>");
         note.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
         note.setAlignmentX(Component.LEFT_ALIGNMENT);
         side.add(note);
@@ -196,7 +196,7 @@ public final class StudentMainFrame extends JFrame {
     }
 
     /** 左側選單項目，可顯示待處理數量徽章。 */
-    private static final class NavItem extends JPanel {
+    static final class NavItem extends JPanel {
         private final JLabel title;
         private final UiStyle.Pill badge = new UiStyle.Pill("", UiStyle.DANGER, Color.WHITE);
         private boolean active;

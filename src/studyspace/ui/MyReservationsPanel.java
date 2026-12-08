@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 我的預約畫面（組員 B）：View Reservation Record 與 Cancel Reservation（學生）。
- * C19：只能在時段開始前取消。
+ * C19：只能在時段開始前取消。組員 E 加入 Check In（C54）：時段開始後、報到期限前可按「報到」。
  */
 public final class MyReservationsPanel extends JPanel {
 
@@ -40,6 +40,7 @@ public final class MyReservationsPanel extends JPanel {
     };
     private final JTable table = new JTable(tableModel);
     private final JButton cancelButton = UiStyle.danger("取消選取的預約");
+    private final JButton checkInButton = UiStyle.primary("報到");
     private final JLabel countLabel = UiStyle.hint("");
     private List<ReservationView> current = new ArrayList<>();
 
@@ -52,11 +53,13 @@ public final class MyReservationsPanel extends JPanel {
 
         JPanel header = UiStyle.clear(new BorderLayout(0, 4));
         header.add(UiStyle.title("我的預約"), BorderLayout.NORTH);
-        header.add(UiStyle.hint("查看預約紀錄；時段開始前可以取消（C19）。已取消的紀錄仍會保留。"), BorderLayout.SOUTH);
+        header.add(UiStyle.hint("查看預約紀錄；時段開始前可以取消（C19）。時段開始後、報到期限前選取預約按「報到」（C54）。"),
+                BorderLayout.SOUTH);
         add(header, BorderLayout.NORTH);
         add(buildTable(), BorderLayout.CENTER);
 
         cancelButton.addActionListener(e -> cancelSelected());
+        checkInButton.addActionListener(e -> checkInSelected());
         table.getSelectionModel().addListSelectionListener(e -> updateCancelButton());
         refresh();
     }
@@ -78,7 +81,8 @@ public final class MyReservationsPanel extends JPanel {
         scroll.getViewport().setBackground(UiStyle.SURFACE);
         card.add(scroll, BorderLayout.CENTER);
 
-        JPanel actions = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        JPanel actions = UiStyle.clear(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        actions.add(checkInButton);
         actions.add(cancelButton);
         card.add(actions, BorderLayout.SOUTH);
         return card;
@@ -113,16 +117,35 @@ public final class MyReservationsPanel extends JPanel {
         if (ok != JOptionPane.YES_OPTION) {
             return;
         }
-        ActionResult result = service.cancelReservation(studentId, r.reservationId());
-        JOptionPane.showMessageDialog(this, result.message(), "取消預約",
+        UiTasks.run(this, () -> service.cancelReservation(studentId, r.reservationId()),
+                result -> showResult(result, "取消預約"));
+    }
+
+    /** Check In（C54）。介面只是第一層判斷，報到時間由服務端重新檢查（C15／C37／C45／C55）。 */
+    private void checkInSelected() {
+        ReservationView r = selected();
+        if (r == null) {
+            return;
+        }
+        UiTasks.run(this, () -> service.checkIn(studentId, r.reservationId()),
+                result -> showResult(result, "報到"));
+    }
+
+    private ReservationView selected() {
+        int row = table.getSelectedRow();
+        return row < 0 || row >= current.size() ? null : current.get(table.convertRowIndexToModel(row));
+    }
+
+    private void showResult(ActionResult result, String title) {
+        JOptionPane.showMessageDialog(this, result.message(), title,
                 result.success() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
         onDataChanged.run();
     }
 
-    /** 只有「可取消」的那一列才能按取消。 */
+    /** 只有「可取消」的那一列才能按取消；只有在報到時間內的那一列才能按報到。 */
     private void updateCancelButton() {
-        int row = table.getSelectedRow();
-        cancelButton.setEnabled(row >= 0 && row < current.size()
-                && current.get(table.convertRowIndexToModel(row)).cancellable());
+        ReservationView r = selected();
+        cancelButton.setEnabled(r != null && r.cancellable());
+        checkInButton.setEnabled(r != null && r.checkInAllowed());
     }
 }

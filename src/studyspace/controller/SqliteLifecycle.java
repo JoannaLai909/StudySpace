@@ -158,8 +158,9 @@ public final class SqliteLifecycle implements Lifecycle {
                     """,
                     entry.studentId(), holdId, SqlTime.format(now),
                     "候補座位保留通知",
-                    "自習室 " + roomId + " 的座位已為你保留。請於 "
-                            + SqlTime.format(expiresAt) + " 前確認。");
+                    BackendContext.roomName(c, new studyspace.dao.CatalogDao(), roomId)
+                            + " 的座位已為你保留（" + date + " Slot " + slotNo
+                            + "）。請於 " + BackendContext.display(expiresAt) + " 前確認。");
             return;
         }
     }
@@ -256,10 +257,10 @@ public final class SqliteLifecycle implements Lifecycle {
                 """,
                 studentId, SqlTime.format(now), "候補確認成功",
                 "候補已轉為正式預約，請於 "
-                        + SqlTime.format(deadline) + " 前報到。");
+                        + BackendContext.display(deadline) + " 前報到。");
 
         return ActionResult.ok(
-                "候補確認成功，請於 " + SqlTime.format(deadline) + " 前報到。");
+                "候補確認成功，請於 " + BackendContext.display(deadline) + " 前報到。");
     }
 
     private void expireEndedWaitlists(Connection c, LocalDateTime now)

@@ -15,5 +15,6 @@ public final class ReservationDao {
     public long insert(Connection c,String id,long seat,LocalDate date,int slot,LocalDateTime now,LocalDateTime deadline)throws SQLException {
         return Sql.insert(c,"INSERT INTO reservations(student_id,seat_id,booking_date,slot_no,created_at,check_in_deadline,status) VALUES(?,?,?,?,?,?,'RESERVED')",id,seat,date.toString(),slot,SqlTime.format(now),SqlTime.format(deadline));
     }
+    public boolean checkIn(Connection c,long id,LocalDateTime now)throws SQLException {return Sql.update(c,"UPDATE reservations SET status='CHECKED_IN',checked_in_at=? WHERE reservation_id=? AND status='RESERVED'",SqlTime.format(now),id)==1;}
     public boolean cancel(Connection c,long id)throws SQLException {return Sql.update(c,"UPDATE reservations SET status='CANCELLED' WHERE reservation_id=? AND status='RESERVED'",id)==1;}
 }
