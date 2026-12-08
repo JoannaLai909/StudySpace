@@ -288,9 +288,10 @@ public final class WaitlistPanel extends JPanel {
             return;
         }
         // 介面只是第一層檢查，真正的資格與衝突檢查在服務端重新執行
-        ActionResult result = service.registerWaitlist(studentId, s.roomId(), s.date(), s.slotNo());
-        showResult(result, "登記候補");
-        onDataChanged.run();
+        UiTasks.run(this, () -> service.registerWaitlist(studentId, s.roomId(), s.date(), s.slotNo()), result -> {
+            showResult(result, "登記候補");
+            onDataChanged.run();
+        });
     }
 
     private void cancelSelected() {
@@ -306,8 +307,10 @@ public final class WaitlistPanel extends JPanel {
         if (ok != JOptionPane.YES_OPTION) {
             return;
         }
-        showResult(service.cancelWaitlist(studentId, entry.entryId()), "取消候補");
-        onDataChanged.run();
+        UiTasks.run(this, () -> service.cancelWaitlist(studentId, entry.entryId()), result -> {
+            showResult(result, "取消候補");
+            onDataChanged.run();
+        });
     }
 
     private void updateCancelButton() {

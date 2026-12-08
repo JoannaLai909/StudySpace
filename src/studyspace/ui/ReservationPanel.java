@@ -218,10 +218,11 @@ public final class ReservationPanel extends JPanel {
             return;
         }
         // 介面只是第一層檢查，真正的資格與衝突檢查在服務端重新執行
-        ActionResult result = reservationService.makeReservation(
-                studentId, room.roomId(), d.date(), slot.slotNo(), seatLabel);
-        showResult(result, "預約座位");
-        onDataChanged.run();
+        UiTasks.run(this, () -> reservationService.makeReservation(
+                studentId, room.roomId(), d.date(), slot.slotNo(), seatLabel), result -> {
+            showResult(result, "預約座位");
+            onDataChanged.run();
+        });
     }
 
     /** Join Waitlist（&lt;&lt;extend&gt;&gt; Make Reservation，條件：該時段無可預約座位）。 */
@@ -236,8 +237,11 @@ public final class ReservationPanel extends JPanel {
         if (ok != JOptionPane.OK_OPTION) {
             return;
         }
-        showResult(waitlistService.registerWaitlist(studentId, room.roomId(), d.date(), slot.slotNo()), "登記候補");
-        onDataChanged.run();
+        UiTasks.run(this, () -> waitlistService.registerWaitlist(studentId, room.roomId(), d.date(), slot.slotNo()),
+                result -> {
+                    showResult(result, "登記候補");
+                    onDataChanged.run();
+                });
     }
 
     private void showResult(ActionResult result, String title) {

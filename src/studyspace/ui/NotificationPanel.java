@@ -289,10 +289,11 @@ public final class NotificationPanel extends JPanel {
             return;
         }
         // 服務端會再檢查確認期限與資格（C29），畫面上的倒數只是提示
-        ActionResult r = service.acceptWaitlistOffer(studentId, n.holdId());
-        JOptionPane.showMessageDialog(this, r.message(), "確認候補座位",
-                r.success() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
-        onDataChanged.run();
+        UiTasks.run(this, () -> service.acceptWaitlistOffer(studentId, n.holdId()), r -> {
+            JOptionPane.showMessageDialog(this, r.message(), "確認候補座位",
+                    r.success() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+            onDataChanged.run();
+        });
     }
 
     private void decline() {
@@ -306,10 +307,11 @@ public final class NotificationPanel extends JPanel {
         if (ok != JOptionPane.YES_OPTION) {
             return;
         }
-        ActionResult r = service.cancelWaitlist(studentId, n.entryId());
-        JOptionPane.showMessageDialog(this, r.message(), "放棄保留",
-                r.success() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
-        onDataChanged.run();
+        UiTasks.run(this, () -> service.cancelWaitlist(studentId, n.entryId()), r -> {
+            JOptionPane.showMessageDialog(this, r.message(), "放棄保留",
+                    r.success() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+            onDataChanged.run();
+        });
     }
 
     /** 圓角進度條（剩餘確認時間比例）。 */
