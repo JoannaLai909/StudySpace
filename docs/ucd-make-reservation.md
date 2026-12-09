@@ -50,7 +50,7 @@ A student wants to reserve a seat in a study room. (學生想要預約自習室�
 5. If the Student has an active Waitlist Entry in the same time slot, the S-1 sub-flow is performed. (若學生在同時段已有有效候補，執行子流程 S-1。)
 6. The Student confirms the reservation. (學生確認預約。)
 7. The System rechecks that the selected seat is still available. (系統再次確認所選座位仍可預約。)
-8. The System checks the Student's reservation eligibility (C18, C28, C38). (系統檢查學生的預約資格。)
+8. The System checks the Student's reservation eligibility: the account is still enabled, and the Student has fewer than 3 active reservations and no overlapping reservation (C18, C28, C38, C53). (系統檢查學生的預約資格：帳號仍為啟用、有效預約未滿 3 筆、且沒有時段重疊的預約。)
 9. The System creates the Reservation. The Check-in Deadline is set to 15 minutes after the time slot starts (C15). (系統建立預約，報到期限為時段開始後 15 分鐘。)
 10. If the Student has an active Waitlist Entry in the same time slot, the S-2 sub-flow is performed. (若學生在同時段已有有效候補，執行子流程 S-2。)
 11. The System displays the reservation details and the Check-in Deadline. (系統顯示預約資訊與報到期限。)
@@ -85,9 +85,9 @@ This happens when the Student confirms after the time slot has started (for exam
 1. The System rejects the reservation and shows the failure message (C35). (系統拒絕預約並顯示失敗訊息。)
 2. The flow returns to step 3, so the Student can select another seat. If the time slot has started, step 3 follows 3a and the use case ends. (流程回到步驟 3 讓學生重新選擇座位；若時段已開始，步驟 3 會走 3a，本使用案例結束。)
 
-**8a. The Student already has 3 active reservations, or has another reservation that overlaps the time slot（已有 3 筆有效預約，或時段重疊）**
+**8a. The account has been disabled, the Student already has 3 active reservations, or has another reservation that overlaps the time slot（帳號已停用、已有 3 筆有效預約，或時段重疊）**
 
-1. The System shows the rejection reason (C18). (系統顯示拒絕原因。)
+1. The System shows the rejection reason (C18, C28, C53). (系統顯示拒絕原因。)
 2. The use case ends. (本使用案例結束。)
 
 ---
@@ -109,4 +109,4 @@ Activity diagram: [uml/activity-make-reservation.png](uml/activity-make-reservat
 | 3a | `[time slot has started]` → Show "Time Slot Has Started" Message |
 | 3b | `[not started, no available seat]` → Offer Waitlist Option → `[decline]` / `[join waitlist]` → Join Waitlist |
 | 7a | `[time slot has started or seat no longer available]` → Show Failure Message（顯示實際拒絕原因：時段已開始，或座位已無法預約）→ back to Search Seats（若時段已開始，Search Seats 走 3a） |
-| 8a | `[3 active reservations or overlapping time slot]` → Show Rejection Reason |
+| 8a | `[account disabled, 3 active reservations or overlapping time slot]` → Show Rejection Reason |

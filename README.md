@@ -1060,9 +1060,9 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 - 新增啟動檔 `run.sh`（macOS／Linux）、`run.bat`（Windows），三個 JAR 放進 `lib/`。
 
 **UML 與分析文件**
-- Sequence Diagram：已開始時段回傳「全部不可預約的座位清單」；確認預約時重新檢查 `hasStarted`；`updateStatus` 為 void，不畫回傳；修正 `<<create>>` 顯示。
-- Activity Diagram／UCD：候補分支限定「時段尚未開始」；7a 補上「按確認時時段已開始」，失敗節點改名為 Show Failure Message（顯示實際拒絕原因）。
-- Class Diagram／CRC：只保留 7 個類別（依課程範例不含畫面類別）；關聯線加上名稱；ReservationController 補上與 Seat、WaitlistEntry 的相依；WaitlistEntry 的 studyRoom、date、timeSlot 標為衍生屬性（`/`，經由 Waitlist 取得）。
+- Sequence Diagram：依報告第 9 節的 Instance Sequence Diagram 要求（ch05 第 9、13 頁、範例報告第 19 頁），只畫一條代表性情境：「學生預約成功，並自動取消自己同時段的候補（C43）」；不再使用 alt／opt，例外流程由 Activity Diagram 與 UCD 說明。圖下加註：`:ReservationPanel` 是畫面邊界物件，依課程範例不列入類別圖。確認預約時重新檢查 `hasStarted`；`updateStatus` 為 void，不畫回傳。
+- Activity Diagram／UCD：資格不符的條件補上「帳號停用」（與程式 `isEnabled()` 一致，C53）；候補分支限定「時段尚未開始」；7a 補上「按確認時時段已開始」，失敗節點改名為 Show Failure Message（顯示實際拒絕原因）。
+- Class Diagram／CRC：只保留 7 個類別（依課程範例不含畫面類別）；關聯線加上名稱；ReservationController 補上與 Seat、WaitlistEntry 的相依；WaitlistEntry 的 studyRoom、date、timeSlot 標為衍生屬性（`/`），並在圖上加註解框說明它們由該候補所屬的候補名單（自習室＋日期＋時段）取得。
 - State-chart：依專題說明只畫核心物件 Reservation 一張；補上管理員取消（含已報到，C48）。
 
 ### 規則修改程序
