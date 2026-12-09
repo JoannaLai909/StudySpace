@@ -48,7 +48,7 @@ SS 系統預計以單機 Java 桌面程式的形式運作，學生與管理員�
 | Active Reservation | 有效預約 |
 | Check-in | 報到 |
 | Check-in Deadline | 報到期限 |
-| No-show | 逾時未報到 |
+| No Show | 逾時未報到 |
 | Seat Release | 座位釋出 |
 | Waitlist | 候補名單 |
 | Waitlist Entry | 候補紀錄 |

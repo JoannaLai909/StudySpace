@@ -457,7 +457,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | 座位釋出 | `Seat Release` |
 | 報到 | `Check-in` |
 | 報到期限 | `Check-in Deadline` |
-| 逾時未報到 | `No-show` |
+| 逾時未報到 | `No Show` |
 | 有效預約 | `Active Reservation` |
 
 ### 8.3 候補相關名詞
@@ -1051,6 +1051,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 - 座位編號格式定為 A-01（§7.5 已決議）。
 - 組內規則 Word（`StudySpace_Shared_Project_Rules.docx`，v1.0）為**歷史版本**：其中「剩餘不足 15 分鐘不再建立新保留」已由 C12／C30（至少剩 25 分鐘）取代；15 分鐘是保留建立後的確認期限（C09）。一律以本 README 為準。
 - §5.6：「從確認時間開始計算報到期限」改為「報到期限依 C55 計算」（時段開始前確認者仍是開始後 15 分鐘，原文字與 C55 矛盾）。
+- 名詞表「逾時未報到」英文統一為 `No Show`，與 State-chart 的狀態名稱相同（§8.6 第 6 點）。
 - C49 停用座位：只要座位還有**尚未結束的有效預約（含正在使用中的已報到預約）**就不能停用。
 
 **程式**
