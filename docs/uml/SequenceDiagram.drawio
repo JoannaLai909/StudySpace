@@ -466,8 +466,8 @@
             <mxPoint x="455" y="1534" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c112" value="fail(&quot;Seat Unavailable&quot;)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;strokeColor=none;fillColor=#FFFFFF;" vertex="1" parent="1">
-          <mxGeometry x="584" y="1517" width="132" height="14" as="geometry" />
+        <mxCell id="c112" value="ActionResult (Seat Unavailable)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;strokeColor=none;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1517" width="180" height="14" as="geometry" />
         </mxCell>
         <mxCell id="c113" value="" style="html=1;endArrow=open;endFill=0;dashed=1;endSize=8;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
@@ -538,8 +538,8 @@
             <mxPoint x="455" y="1858" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c128" value="fail(rejectionReason)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;strokeColor=none;fillColor=#FFFFFF;" vertex="1" parent="1">
-          <mxGeometry x="590" y="1841" width="120" height="14" as="geometry" />
+        <mxCell id="c128" value="ActionResult (rejection reason)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;strokeColor=none;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="563" y="1841" width="174" height="14" as="geometry" />
         </mxCell>
         <mxCell id="c129" value="" style="html=1;endArrow=open;endFill=0;dashed=1;endSize=8;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
@@ -601,8 +601,8 @@
             <mxPoint x="455" y="2190" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c142" value="success(reservation, checkInDeadline)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;strokeColor=none;fillColor=#FFFFFF;" vertex="1" parent="1">
-          <mxGeometry x="542" y="2173" width="217" height="14" as="geometry" />
+        <mxCell id="c142" value="ActionResult (reservation, checkInDeadline)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;strokeColor=none;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="528" y="2173" width="245" height="14" as="geometry" />
         </mxCell>
         <mxCell id="c143" value="" style="html=1;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
