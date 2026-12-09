@@ -516,7 +516,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 4. CRC Cards
 5. Class Diagram
 6. Instance Sequence Diagram
-7. State-chart Diagram（Reservation：`docs/uml/StateChartDiagram.png`；WaitlistEntry：`docs/uml/StateChartDiagram-WaitlistEntry.png`）
+7. State-chart Diagram（核心物件 Reservation：`docs/uml/StateChartDiagram.png`）
 
 其中 UCD 與 CRC Cards 為分析文件，不是 UML 圖。
 
@@ -1017,7 +1017,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 | `<<create>> Reservation`、`calculateCheckInDeadline()` | `new Reservation(student, seat, slot, date, now)`、`Reservation.calculateCheckInDeadline`（C15） |
 | `updateStatus(CANCELLED)` | `WaitlistEntry.updateStatus`，再由 DAO 寫入並釋出保留座位（UCD S-2，C43） |
 
-狀態圖的轉換對應：Reservation 的 `checkIn(now)`、`updateStatus(status)`、`cancelReservation(...)`；WaitlistEntry 的 `updateStatus(status)`。
+狀態圖（核心物件 Reservation）的轉換對應：`makeReservation(...)`、`checkIn(now)`、`updateStatus(status)`、`cancelReservation(...)`。
 
 各部分說明見 `docs/member-A-ui.md`、`docs/member-B-reservation.md`、`docs/member-C-backend.md`、`docs/member-D.md`、`docs/member-E-integration.md`。
 
@@ -1063,7 +1063,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 - Sequence Diagram：已開始時段回傳「全部不可預約的座位清單」；確認預約時重新檢查 `hasStarted`；`updateStatus` 為 void，不畫回傳；修正 `<<create>>` 顯示。
 - Activity Diagram／UCD：候補分支限定「時段尚未開始」；7a 補上「按確認時時段已開始」。
 - Class Diagram／CRC：只保留 7 個類別（依課程範例不含畫面類別）；關聯線加上名稱；ReservationController 補上與 Seat、WaitlistEntry 的相依；WaitlistEntry 的 studyRoom、date、timeSlot 標為衍生屬性（`/`，經由 Waitlist 取得）。
-- State-chart：Reservation 補上管理員取消（含已報到，C48）；新增 WaitlistEntry 狀態圖，含保留座位被停用時恢復等待（C57）、放棄保留或另訂同時段時取消（C43）。
+- State-chart：依專題說明只畫核心物件 Reservation 一張；補上管理員取消（含已報到，C48）。
 
 ### 規則修改程序
 

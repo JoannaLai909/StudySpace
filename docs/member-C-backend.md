@@ -141,8 +141,8 @@ ActionResult acceptWaitlistOffer(Connection c, String studentId,
 ### State-chart Diagram
 
 - [x] 確認 ReservationStatus 的狀態轉換。
-- [x] 確認 WaitlistEntryStatus 的狀態轉換。
-- [x] HoldStatus 不屬於核心用例物件，未另畫狀態圖（狀態由 SqliteLifecycle 處理）。
+- [x] WaitlistEntryStatus 依專題說明不另畫狀態圖（只畫核心物件 Reservation）；狀態轉換由程式與測試確認。
+- [x] HoldStatus 不屬於核心物件，不另畫狀態圖（狀態由 SqliteLifecycle 處理）。
 - [x] 核對報到期限、保留期限及逾期處理規則。
 - [x] 確認狀態轉換與 Sequence Diagram、README 一致。
 
