@@ -518,7 +518,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 其中 UCD 與 CRC Cards 為分析文件，不是 UML 圖。
 
-所有 UML 內容以英文為主，Use Case Diagram、Activity Diagram、UCD 依課程範例附中文對照。
+所有 UML 內容應使用英文。
 
 本專題需選定一個核心 Use Case，並以該核心用例完成相關分析與 Java 程式展示。
 
