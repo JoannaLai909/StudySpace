@@ -107,6 +107,9 @@ public final class MyReservationsPanel extends JPanel {
         // 重新整理後保留原本選取的那筆預約
         ReservationView before = selected();
         Long keepId = before == null ? null : before.reservationId();
+        // 先記下查詢前的時間：若查詢途中剛好跨過時段開始等時間點，下一次更新點會落在這個時間之後，
+        // 計時器下一秒就會再重新整理一次，不會漏掉。
+        java.time.LocalDateTime asOf = service.now();
         current = service.getMyReservations(studentId);
         tableModel.setRowCount(0);
         for (ReservationView r : current) {
@@ -129,13 +132,12 @@ public final class MyReservationsPanel extends JPanel {
                 }
             }
         }
-        nextBoundary = computeNextBoundary();
+        nextBoundary = computeNextBoundary(asOf);
         updateCancelButton();
     }
 
-    /** 從目前所有預約中，找出現在之後最近的一個時間點（時段開始、報到期限、時段結束）。 */
-    private java.time.LocalDateTime computeNextBoundary() {
-        java.time.LocalDateTime now = service.now();
+    /** 從目前所有預約中，找出 asOf（查詢前的時間）之後最近的一個時間點（時段開始、報到期限、時段結束）。 */
+    private java.time.LocalDateTime computeNextBoundary(java.time.LocalDateTime now) {
         java.time.LocalDateTime next = null;
         for (ReservationView r : current) {
             for (java.time.LocalDateTime t : new java.time.LocalDateTime[]{

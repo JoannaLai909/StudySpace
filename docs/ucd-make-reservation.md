@@ -108,5 +108,5 @@ Activity diagram: [uml/activity-make-reservation.png](uml/activity-make-reservat
 | Normal 11 | Display Reservation Details and Check-in Deadline |
 | 3a | `[time slot has started]` → Show "Time Slot Has Started" Message |
 | 3b | `[not started, no available seat]` → Offer Waitlist Option → `[decline]` / `[join waitlist]` → Join Waitlist |
-| 7a | `[time slot has started or seat no longer available]` → Show "Seat Unavailable" Message → back to Search Seats（若時段已開始，Search Seats 走 3a） |
+| 7a | `[time slot has started or seat no longer available]` → Show Failure Message（顯示實際拒絕原因：時段已開始，或座位已無法預約）→ back to Search Seats（若時段已開始，Search Seats 走 3a） |
 | 8a | `[3 active reservations or overlapping time slot]` → Show Rejection Reason |

@@ -1054,14 +1054,14 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 
 **程式**
 - 預約流程依 Sequence Diagram 呼叫領域物件（新增 `DomainLoader`，見 §17.7）。
-- 「我的預約」：停留在頁面上時，跨過時段開始、報到期限、時段結束會自動重新整理，「報到」「取消」按鈕跟著更新，並保留原本選取的那筆；有效預約筆數把已報到、時段尚未結束的預約也算進去（C38）。
+- 「我的預約」：停留在頁面上時，跨過時段開始、報到期限、時段結束會自動重新整理，「報到」「取消」按鈕跟著更新，並保留原本選取的那筆；有效預約筆數把已報到、時段尚未結束的預約也算進去（C38）。重新整理時先記下查詢前的時間，若查詢途中剛好跨過時段開始，下一秒會自動再更新一次，不會漏掉。
 - 管理員停用座位的提示改為「尚未結束的有效預約（含正在使用中）」，表格欄位改名「未結束有效預約」。
 - `Main`：其他以 `-` 開頭的參數只顯示用法，不會被當成資料庫路徑。
 - 新增啟動檔 `run.sh`（macOS／Linux）、`run.bat`（Windows），三個 JAR 放進 `lib/`。
 
 **UML 與分析文件**
 - Sequence Diagram：已開始時段回傳「全部不可預約的座位清單」；確認預約時重新檢查 `hasStarted`；`updateStatus` 為 void，不畫回傳；修正 `<<create>>` 顯示。
-- Activity Diagram／UCD：候補分支限定「時段尚未開始」；7a 補上「按確認時時段已開始」。
+- Activity Diagram／UCD：候補分支限定「時段尚未開始」；7a 補上「按確認時時段已開始」，失敗節點改名為 Show Failure Message（顯示實際拒絕原因）。
 - Class Diagram／CRC：只保留 7 個類別（依課程範例不含畫面類別）；關聯線加上名稱；ReservationController 補上與 Seat、WaitlistEntry 的相依；WaitlistEntry 的 studyRoom、date、timeSlot 標為衍生屬性（`/`，經由 Waitlist 取得）。
 - State-chart：依專題說明只畫核心物件 Reservation 一張；補上管理員取消（含已報到，C48）。
 
