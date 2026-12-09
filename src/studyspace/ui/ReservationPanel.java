@@ -23,8 +23,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -35,14 +33,12 @@ import java.util.List;
  */
 public final class ReservationPanel extends JPanel {
 
-    private static final DateTimeFormatter DATE_LABEL = DateTimeFormatter.ofPattern("yyyy-MM-dd (E)");
-
     private final ReservationService reservationService;
     private final WaitlistService waitlistService;
     private final String studentId;
     private final Runnable onDataChanged;
 
-    private final JComboBox<DateOption> dateBox = new JComboBox<>();
+    private final JComboBox<BookingDateOption> dateBox = new JComboBox<>();
     private final JComboBox<StudyRoomView> roomBox = new JComboBox<>();
     private final JComboBox<TimeSlotView> slotBox = new JComboBox<>();
     private final UiStyle.Pill statusPill = new UiStyle.Pill(" ", UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
@@ -64,16 +60,8 @@ public final class ReservationPanel extends JPanel {
         add(top, BorderLayout.NORTH);
         add(buildSeatArea(), BorderLayout.CENTER);
 
-        // C36：日期只列今天起 7 天（含當天）
-        LocalDate today = waitlistService.now().toLocalDate();
-        for (int i = 0; i < WaitlistService.BOOKING_WINDOW_DAYS; i++) {
-            dateBox.addItem(new DateOption(today.plusDays(i)));
-        }
         waitlistService.getStudyRooms().forEach(roomBox::addItem);
         waitlistService.getTimeSlots().forEach(slotBox::addItem);
-        if (dateBox.getItemCount() > 1) {
-            dateBox.setSelectedIndex(1); // 預設明天
-        }
 
         // 下拉選單一改變就重新查詢座位（Search Seats）
         dateBox.addActionListener(e -> refresh());
@@ -153,7 +141,9 @@ public final class ReservationPanel extends JPanel {
 
     /** Search Seats：依目前選擇重新查詢座位，並重畫座位格子。 */
     public void refresh() {
-        DateOption d = (DateOption) dateBox.getSelectedItem();
+        var now = waitlistService.now();
+        BookingDateOption.refreshOptions(dateBox, now.toLocalDate());
+        BookingDateOption d = (BookingDateOption) dateBox.getSelectedItem();
         StudyRoomView room = (StudyRoomView) roomBox.getSelectedItem();
         TimeSlotView slot = (TimeSlotView) slotBox.getSelectedItem();
         if (d == null || room == null || slot == null) {
@@ -162,7 +152,7 @@ public final class ReservationPanel extends JPanel {
 
         seatGrid.removeAll();
         // C35：時段開始後不可預約、不可候補（介面先擋，服務端也會再檢查）
-        boolean started = !waitlistService.now().isBefore(d.date().atTime(slot.start()));
+        boolean started = !now.isBefore(d.date().atTime(slot.start()));
         List<SeatView> seats = reservationService.searchSeats(room.roomId(), d.date(), slot.slotNo());
         long free = seats.stream().filter(SeatView::available).count();
         // 自己在這個時段已預約的座位另外標示
@@ -220,7 +210,7 @@ public final class ReservationPanel extends JPanel {
 
     /** Make Reservation。 */
     private void reserve(String seatLabel) {
-        DateOption d = (DateOption) dateBox.getSelectedItem();
+        BookingDateOption d = (BookingDateOption) dateBox.getSelectedItem();
         StudyRoomView room = (StudyRoomView) roomBox.getSelectedItem();
         TimeSlotView slot = (TimeSlotView) slotBox.getSelectedItem();
 
@@ -247,7 +237,7 @@ public final class ReservationPanel extends JPanel {
 
     /** Join Waitlist（&lt;&lt;extend&gt;&gt; Make Reservation，條件：該時段無可預約座位）。 */
     private void joinWaitlist() {
-        DateOption d = (DateOption) dateBox.getSelectedItem();
+        BookingDateOption d = (BookingDateOption) dateBox.getSelectedItem();
         StudyRoomView room = (StudyRoomView) roomBox.getSelectedItem();
         TimeSlotView slot = (TimeSlotView) slotBox.getSelectedItem();
         int ok = JOptionPane.showConfirmDialog(this,
@@ -267,13 +257,5 @@ public final class ReservationPanel extends JPanel {
     private void showResult(ActionResult result, String title) {
         JOptionPane.showMessageDialog(this, result.message(), title,
                 result.success() ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
-    }
-
-    /** 日期下拉選單的選項。 */
-    private record DateOption(LocalDate date) {
-        @Override
-        public String toString() {
-            return DATE_LABEL.format(date);
-        }
     }
 }

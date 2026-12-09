@@ -35,6 +35,7 @@ java -cp 'out:lib/*' studyspace.Main --demo
 | `src/studyspace/ui/WaitlistPanel.java` | 候補登記畫面 |
 | `src/studyspace/ui/NotificationPanel.java` | 候補通知畫面（15 分鐘確認倒數） |
 | `src/studyspace/ui/UiStyle.java` | 共用樣式 |
+| `src/studyspace/ui/BookingDateOption.java` | 預約與候補共用的日期選項（今天起 7 天，C36；程式跨過午夜時自動更新） |
 | `src/studyspace/ui/port/AuthService.java` | 登入服務介面 |
 | `src/studyspace/ui/port/WaitlistService.java` | 候補服務介面 |
 | `src/studyspace/ui/demo/DemoBackend.java` | **DEMO ONLY** 記憶體假資料後端 |

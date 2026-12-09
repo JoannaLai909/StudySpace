@@ -41,9 +41,6 @@ import java.util.List;
  */
 public final class WaitlistPanel extends JPanel {
 
-    /** C36：日期選單顯示今天起 7 天（含當天）。 */
-    private static final int DATE_RANGE_DAYS = WaitlistService.BOOKING_WINDOW_DAYS;
-
     private static final DateTimeFormatter DATE_LABEL = DateTimeFormatter.ofPattern("yyyy-MM-dd (E)");
     private static final int COL_STATUS = 6;
 
@@ -54,7 +51,7 @@ public final class WaitlistPanel extends JPanel {
     private final String studentId;
     private final Runnable onDataChanged;
 
-    private final JComboBox<DateOption> dateBox = new JComboBox<>();
+    private final JComboBox<BookingDateOption> dateBox = new JComboBox<>();
     private final JComboBox<StudyRoomView> roomBox = new JComboBox<>();
     private final JComboBox<TimeSlotView> slotBox = new JComboBox<>();
     private final UiStyle.Pill availabilityPill = new UiStyle.Pill(" ", UiStyle.SUCCESS_SOFT, UiStyle.SUCCESS);
@@ -85,15 +82,8 @@ public final class WaitlistPanel extends JPanel {
         add(top, BorderLayout.NORTH);
         add(buildTable(), BorderLayout.CENTER);
 
-        LocalDate today = service.now().toLocalDate();
-        for (int i = 0; i < DATE_RANGE_DAYS; i++) {
-            dateBox.addItem(new DateOption(today.plusDays(i)));
-        }
         service.getStudyRooms().forEach(roomBox::addItem);
         service.getTimeSlots().forEach(slotBox::addItem);
-        if (dateBox.getItemCount() > 1) {
-            dateBox.setSelectedIndex(1); // 預設明天
-        }
 
         dateBox.addActionListener(e -> updateAvailability());
         roomBox.addActionListener(e -> updateAvailability());
@@ -131,7 +121,7 @@ public final class WaitlistPanel extends JPanel {
 
         JPanel status = UiStyle.clear(new BorderLayout());
         status.add(availabilityPill, BorderLayout.WEST);
-        status.add(UiStyle.hint("可登記今天起 " + DATE_RANGE_DAYS + " 天內、尚未開始的時段；每人最多 3 筆有效候補"),
+        status.add(UiStyle.hint("可登記今天起 " + WaitlistService.BOOKING_WINDOW_DAYS + " 天內、尚未開始的時段；每人最多 3 筆有效候補"),
                 BorderLayout.EAST);
         card.add(status, BorderLayout.SOUTH);
         return card;
@@ -248,13 +238,15 @@ public final class WaitlistPanel extends JPanel {
     }
 
     public Selection currentSelection() {
-        DateOption d = (DateOption) dateBox.getSelectedItem();
+        BookingDateOption d = (BookingDateOption) dateBox.getSelectedItem();
         StudyRoomView r = (StudyRoomView) roomBox.getSelectedItem();
         TimeSlotView s = (TimeSlotView) slotBox.getSelectedItem();
         return new Selection(r.roomId(), d.date(), s.slotNo());
     }
 
     private void updateAvailability() {
+        var now = service.now();
+        BookingDateOption.refreshOptions(dateBox, now.toLocalDate());
         if (dateBox.getSelectedItem() == null || roomBox.getSelectedItem() == null
                 || slotBox.getSelectedItem() == null) {
             return;
@@ -262,7 +254,7 @@ public final class WaitlistPanel extends JPanel {
         Selection s = currentSelection();
         TimeSlotView slot = (TimeSlotView) slotBox.getSelectedItem();
         // C35：時段開始後不可登記候補（介面先擋，服務端也會再檢查）
-        if (!service.now().isBefore(s.date().atTime(slot.start()))) {
+        if (!now.isBefore(s.date().atTime(slot.start()))) {
             availabilityPill.setText("此時段已開始，無法登記候補");
             availabilityPill.setColors(new Color(0xF3F4F6), UiStyle.MUTED);
             registerButton.setEnabled(false);
@@ -362,14 +354,6 @@ public final class WaitlistPanel extends JPanel {
             pill.setColors(colors[0], colors[1]);
             cell.setBackground(isSelected ? table.getSelectionBackground() : table.getBackground());
             return cell;
-        }
-    }
-
-    /** 日期下拉選單的選項。 */
-    private record DateOption(LocalDate date) {
-        @Override
-        public String toString() {
-            return DATE_LABEL.format(date);
         }
     }
 }
