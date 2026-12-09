@@ -1013,7 +1013,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 | `hasActiveWaitlistAt(...)` → `hasWaitlistConflict(...)` | `ReservationController.hasActiveWaitlistAt` → `Student.hasWaitlistConflict`（UCD S-1 提醒） |
 | `makeReservation(...)` | `ReservationController.makeReservation` |
 | `isAvailable(date, slot, now)` | `Seat.isAvailable`（UCD 步驟 7 重新確認座位） |
-| `isEnabled()`、`countActiveReservations(now)`、`hasReservationConflict(...)` | `Student` 的同名方法（UCD 步驟 8，C18／C28／C38） |
+| `isEnabled()`、`countActiveReservations(now)`、`hasReservationConflict(...)` | `Student` 的同名方法（UCD 步驟 8，C18／C28／C38／C53） |
 | `<<create>> Reservation`、`calculateCheckInDeadline()` | `new Reservation(student, seat, slot, date, now)`、`Reservation.calculateCheckInDeadline`（C15） |
 | `updateStatus(CANCELLED)` | `WaitlistEntry.updateStatus`，再由 DAO 寫入並釋出保留座位（UCD S-2，C43） |
 
