@@ -100,8 +100,8 @@ ActionResult acceptWaitlistOffer(Connection c, String studentId,
 - `processExpired`：啟動、登入及相關查詢／操作前處理保留逾期、未報到、時段結束、候補失效等（C26）。
 - `releaseSeat`：釋位後依順位、資格及剩餘至少 25 分鐘等規則處理候補保留及通知；無合格候補時遵守時段開始後限制。
 - `acceptWaitlistOffer`：驗證擁有者、期限、狀態、座位及資格；先標記保留 ACCEPTED，再建立正式預約，使用同一交易更新候補及通知（避免 SQL 互斥限制）。C42 若需讓失效紀錄持久化，更新後回傳失敗結果；非預期 SQL 例外則應拋出以 rollback。
-- 不得自行關閉／提交 caller 的 Connection 或另開第二個 writer；使用相同 Database 與 Clock。報到服務介面、狀態轉換以及 C55 恰好在時段開始時的期限規則，需由團隊確認。
-- 組員 E 及相關負責人：確認正式啟動流程、報到 UI、管理員功能、整體驗收及錯誤提示。待真實 Lifecycle 完成後，再由 Main 呼叫 `SqliteLauncher.launch(databasePath, lifecycle)`，使用測試資料庫驗證整合。
+- 不得自行關閉／提交 caller 的 Connection 或另開第二個 writer；使用相同 Database 與 Clock。報到服務介面與狀態轉換已由組員 D 完成；C55 恰好在時段開始時採確認後 10 分鐘（README §6.7）。
+- 組員 E 及相關負責人：確認正式啟動流程、報到 UI、管理員功能、整體驗收及錯誤提示。已完成：`Main` 呼叫 `SqliteLauncher.launch(database, new SqliteLifecycle())`，並以測試資料庫完成整合驗證（見 README §17）。
 
 ## 8. 待完成及版本管理
 

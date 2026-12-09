@@ -302,7 +302,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | C33 | 管理員取消預約必須留下操作紀錄，以供追查。 |
 | C34 | 停用座位時不得直接刪除相關歷史預約紀錄。 |
 
-### 6.5 第四批規則 C35–C40
+### 6.4 第四批規則 C35–C40
 
 **更新版本：v3.1**
 
@@ -315,7 +315,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | C39 | 該時段已無可預約座位時才可登記候補；學生預約時若該時段已額滿，系統主動提供登記候補的選項。（v3.9 修改：原為「不須等到額滿」，因 C08 候補不指定座位，有空位時候補沒有意義） |
 | C40 | 本專題核心用例選定為 Make Reservation（預約座位）；Join Waitlist 以 <<extend>> 關係納入其替代流程。 |
 
-### 6.6 第五批規則 C41–C51
+### 6.5 第五批規則 C41–C51
 
 **更新版本：v3.2**（原 §7 待確認事項全部決議）
 
@@ -333,7 +333,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | C50 | 學生帳號管理包含新增、修改、停用帳號及重設密碼；停用帳號不刪除歷史資料。 |
 | C51 | 管理員取消預約時必須填寫原因；原因記錄於管理員操作紀錄，並以系統通知告知學生。 |
 
-### 6.7 第六批規則 C52–C54
+### 6.6 第六批規則 C52–C54
 
 **更新版本：v3.4**
 
@@ -343,7 +343,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | C53 | 學生帳號停用後無法登入；該學生未來的有效預約及有效候補一併取消並釋出座位，紀錄保留不刪除，並留下管理員操作紀錄。 |
 | C54 | 報到方式：學生登入系統後，在自己的預約上按「報到」完成；系統依 C15／C16／C37 檢查是否在報到時間內。 |
 
-### 6.8 第七批規則 C55
+### 6.7 第七批規則 C55
 
 **更新版本：v3.7**（修正 C13／C16 與 C37 的矛盾）
 
@@ -353,7 +353,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 > 補充（v4.2）：確認時間**恰好等於時段開始的那一秒**，視為「時段開始後確認」，報到期限為確認後 10 分鐘（不超過時段結束）。領域類別、正式 SQLite、DEMO 與測試皆採此做法。
 
-### 6.9 第八批規則 C56–C57
+### 6.8 第八批規則 C56–C57
 
 **更新版本：v3.8**
 
@@ -362,7 +362,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 | C56 | 時段開始後釋出的座位，若無法建立合格的候補保留，依 C35 不開放一般預約，該座位在此時段維持空置（補充 C31）。 |
 | C57 | 管理員停用座位時，該座位尚未確認的候補保留一併取消，該候補者恢復等待並保留原順位（補充 C49）。 |
 
-### 6.10 第九批規則 C58
+### 6.9 第九批規則 C58
 
 **更新版本：v4.0**
 
@@ -370,7 +370,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 |---|---|
 | C58 | 管理員新增座位時，視同座位釋出，依 C22 優先保留給合格的候補者（仍須符合 C30 的 25 分鐘門檻）；無合格候補者時才開放一般預約（受 C35 限制）。 |
 
-### 6.4 規則優先與解讀原則
+### 6.10 規則優先與解讀原則
 
 1. C01–C58 是目前已確認的共同規則。
 2. C12 已於 v3.0 修改為 25 分鐘。
@@ -1017,7 +1017,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 | `<<create>> Reservation`、`calculateCheckInDeadline()` | `new Reservation(student, seat, slot, date, now)`、`Reservation.calculateCheckInDeadline`（C15） |
 | `updateStatus(CANCELLED)` | `WaitlistEntry.updateStatus`，再由 DAO 寫入並釋出保留座位（UCD S-2，C43） |
 
-狀態圖（核心物件 Reservation）的轉換對應：`makeReservation(...)`、`checkIn(now)`、`updateStatus(status)`、`cancelReservation(...)`。
+狀態圖（核心物件 Reservation）的轉換對應：`makeReservation(...)`（一般預約，`ReservationController`）、`acceptWaitlistOffer(...)`（候補確認後建立預約，`WaitlistController` → `SqliteLifecycle`）、`checkIn(now)`、`updateStatus(status)`、`cancelReservation(...)`。
 
 各部分說明見 `docs/member-A-ui.md`、`docs/member-B-reservation.md`、`docs/member-C-backend.md`、`docs/member-D.md`、`docs/member-E-integration.md`。
 
@@ -1046,7 +1046,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 ### v4.2 變更明細（講解用）
 
 **規則說明（不改規則本身）**
-- C55：確認時間恰好等於時段開始那一秒，視為開始後確認（確認後 10 分鐘）。見 §6.8。
+- C55：確認時間恰好等於時段開始那一秒，視為開始後確認（確認後 10 分鐘）。見 §6.7。
 - 一般報到期限（C15）與 C45 相同，到達期限當下即逾時；§13.2 的引用已修正。
 - 座位編號格式定為 A-01（§7.5 已決議）。
 - 組內規則 Word（`StudySpace_Shared_Project_Rules.docx`，v1.0）為**歷史版本**：其中「剩餘不足 15 分鐘不再建立新保留」已由 C12／C30（至少剩 25 分鐘）取代；15 分鐘是保留建立後的確認期限（C09）。一律以本 README 為準。
@@ -1063,7 +1063,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 - Sequence Diagram：依報告第 9 節的 Instance Sequence Diagram 要求（ch05 第 9、13 頁、範例報告第 19 頁），只畫一條代表性情境：「學生預約成功，並自動取消自己同時段的候補（C43）」；不再使用 alt／opt，例外流程由 Activity Diagram 與 UCD 說明。圖下加註：`:ReservationPanel` 是畫面邊界物件，依課程範例不列入類別圖。確認預約時重新檢查 `hasStarted`；`updateStatus` 為 void，不畫回傳。
 - Activity Diagram／UCD：資格不符的條件補上「帳號停用」（與程式 `isEnabled()` 一致，C53）；候補分支限定「時段尚未開始」；7a 補上「按確認時時段已開始」，失敗節點改名為 Show Failure Message（顯示實際拒絕原因）。
 - Class Diagram／CRC：只保留 7 個類別（依課程範例不含畫面類別）；關聯線加上名稱；ReservationController 補上與 Seat、WaitlistEntry 的相依；WaitlistEntry 的 studyRoom、date、timeSlot 標為衍生屬性（`/`），並在圖上加註解框說明它們由該候補所屬的候補名單（自習室＋日期＋時段）取得。
-- State-chart：依專題說明只畫核心物件 Reservation 一張；補上管理員取消（含已報到，C48）。
+- State-chart：依專題說明只畫核心物件 Reservation 一張；補上管理員取消（含已報到，C48）；依課程檢核清單「會改變物件狀態的操作都要有對應轉換」，補上第二個起始轉換 `acceptWaitlistOffer(studentId, holdId)`（候補確認後也會建立 Reserved 預約，C55）。
 
 ### 規則修改程序
 
