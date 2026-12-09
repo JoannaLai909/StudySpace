@@ -1,3 +1,5 @@
+> **歷史文件**：本檔是組員 C 早期 phase 3 補丁（領域類別）的說明，內容已過時（例如「解壓縮 ZIP」的安裝方式）；目前正式 UML 只取 7 個核心類別（見 `docs/member-C-backend.md` §9.1）。安裝與執行方式請看 `README.md` §17。
+
 # StudySpace Phase 3 — Java Domain Entity Classes
 
 以使用者完成的 Class Diagram(2) 及 README v4.1 為基礎的 Java 實作。新增九個 Entity、三個 Enum 和一個測試。不取代正式 UML，也不修改 SQLite Schema、UI 或組員 D 的 Lifecycle。
