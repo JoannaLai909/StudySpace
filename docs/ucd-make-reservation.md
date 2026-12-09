@@ -72,16 +72,18 @@ A student wants to reserve a seat in a study room. (學生想要預約自習室�
 1. The System shows a "Time Slot Has Started" message (C35). (系統顯示「時段已開始」訊息。)
 2. The use case ends. (本使用案例結束。)
 
-**3b. No seat is available in the time slot（該時段沒有可預約座位）**
+**3b. The time slot has not started, but no seat is available（時段尚未開始，但沒有可預約座位）**
 
 1. The System offers the waitlist option (C39). (系統提供登記候補的選項。)
 2. If the Student declines, the use case ends. (若學生不登記候補，本使用案例結束。)
 3. If the Student chooses to join the waitlist, the Join Waitlist use case is performed (extend), and then this use case ends. (若學生選擇登記候補，則執行 Join Waitlist 使用案例，之後本使用案例結束。)
 
-**7a. The seat is no longer available（座位已無法預約）**
+**7a. The time slot has started, or the seat is no longer available（時段已開始，或座位已無法預約）**
 
-1. The System shows a "Seat Unavailable" message. (系統顯示「座位無法預約」訊息。)
-2. The flow returns to step 3, so the Student can select another seat. (流程回到步驟 3，讓學生重新選擇座位。)
+This happens when the Student confirms after the time slot has started (for example, the confirmation dialog was left open across the start time), or another student took the seat first. (例如確認視窗停留到時段開始後才按確認，或座位已被其他人先預約。)
+
+1. The System rejects the reservation and shows the failure message (C35). (系統拒絕預約並顯示失敗訊息。)
+2. The flow returns to step 3, so the Student can select another seat. If the time slot has started, step 3 follows 3a and the use case ends. (流程回到步驟 3 讓學生重新選擇座位；若時段已開始，步驟 3 會走 3a，本使用案例結束。)
 
 **8a. The Student already has 3 active reservations, or has another reservation that overlaps the time slot（已有 3 筆有效預約，或時段重疊）**
 
@@ -97,7 +99,7 @@ Activity diagram: [uml/activity-make-reservation.png](uml/activity-make-reservat
 | UCD step | Activity diagram |
 |---|---|
 | Normal 1–3 | Log In → Select Study Room, Date and Time Slot → (merge) → Search Seats |
-| Normal 4 | `[available seat exists]` → Select an Available Seat |
+| Normal 4 | `[not started, available seat exists]` → Select an Available Seat |
 | Normal 5 / S-1 | `[has own active Waitlist Entry in same time slot]` → Remind Waitlist Auto-Cancellation |
 | Normal 6–7 | Confirm Reservation → Recheck Seat Availability |
 | Normal 8 | `[seat available]` → Check Reservation Eligibility |
@@ -105,6 +107,6 @@ Activity diagram: [uml/activity-make-reservation.png](uml/activity-make-reservat
 | Normal 10 / S-2 | `[has own active Waitlist Entry in same time slot]` → Cancel Own Waitlist Entry |
 | Normal 11 | Display Reservation Details and Check-in Deadline |
 | 3a | `[time slot has started]` → Show "Time Slot Has Started" Message |
-| 3b | `[no available seat]` → Offer Waitlist Option → `[decline]` / `[join waitlist]` → Join Waitlist |
-| 7a | `[seat no longer available]` → Show "Seat Unavailable" Message → back to Search Seats |
+| 3b | `[not started, no available seat]` → Offer Waitlist Option → `[decline]` / `[join waitlist]` → Join Waitlist |
+| 7a | `[time slot has started or seat no longer available]` → Show "Seat Unavailable" Message → back to Search Seats（若時段已開始，Search Seats 走 3a） |
 | 8a | `[3 active reservations or overlapping time slot]` → Show Rejection Reason |

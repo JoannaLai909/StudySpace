@@ -124,10 +124,10 @@
         <mxCell id="p0-31" value="reservationId)" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="662" y="394" width="260" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="p0-32" value="Student cancels before start" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+        <mxCell id="p0-32" value="Student cancels before start," style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
           <mxGeometry x="662" y="412" width="260" height="18" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="p0-40" value="" style="endArrow=open;endSize=10;html=1;rounded=0;strokeColor=#595959;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1010" y="260" as="sourcePoint" /><mxPoint x="925" y="540" as="targetPoint" /></mxGeometry></mxCell><mxCell id="p0-41" value="updateStatus(status)" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="760" y="290" width="230" height="18" as="geometry" /></mxCell><mxCell id="p0-42" value="Admin cancels the reservation" style="text;html=1;align=right;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="760" y="308" width="230" height="18" as="geometry" /></mxCell><mxCell id="p0-43" value="or admin cancels" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="662" y="430" width="260" height="18" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

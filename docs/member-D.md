@@ -72,6 +72,6 @@ Windows PowerShell 請將 classpath 改為 `out;lib/*`。測試完成後會輸�
 - **與 Sequence Diagram 的一致性**：
   - 核心用例 Make Reservation 的 Sequence Diagram（`docs/uml/SequenceDiagram.png`）除畫面物件 `:ReservationPanel` 外（依課程範例，畫面不列入類別圖），其餘物件都是類別圖的類別：`ReservationController`、`TimeSlot`、`StudyRoom`、`Seat`、`Student`、`WaitlistEntry`、`Reservation`；Log In 與 Join Waitlist 以 `ref` 表示，並包含 C43 預約成功後自動取消同時段候補。
   - 後續繪製「候補確認（Accept Waitlist Offer）」與「逾期／釋位遞補（Process Expired / Release Seat）」的 Sequence Diagram 時，訊息名稱與狀態轉換應對照 `SqliteLifecycle` 的實作細節。
-- **待團隊確認事項**：
-  - [ ] 確認 C55 在「恰好等於時段開始時間（`now.equals(slotStart)`）」時採用 10 分鐘報到期限是否為最終共識（目前與 `DemoBackend` 一致）。
-  - [ ] 確認報到功能（`CheckInService` / UI 按鈕）由哪位組員接線至 `SqliteLauncher` 啟動後的學生主畫面。
+- **已確認事項**：
+  - [x] C55 在「恰好等於時段開始時間」時採用確認後 10 分鐘報到期限（已寫入 README §6.8）。
+  - [x] 報到功能由組員 E 完成，學生在「我的預約」按「報到」。

@@ -23,6 +23,8 @@ public interface ReservationService {
                            TimeSlotView slot, LocalDateTime checkInDeadline,
                            String statusText, boolean cancellable, boolean checkInAllowed) { }
 
+    /** 目前時間（與後端使用同一個時鐘），畫面用來判斷何時需要重新整理，例如跨過時段開始或報到期限。 */
+    default LocalDateTime now() { return LocalDateTime.now(); }
     /** Search Seats：列出該自習室所有座位，並標示是否可預約。 */
     List<SeatView> searchSeats(String roomId, LocalDate date, int slotNo);
 

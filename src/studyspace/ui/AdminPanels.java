@@ -131,8 +131,8 @@ final class AdminPanels {
 
         SeatsPage(AdminService service, String adminId) {
             super(service, adminId, "座位管理",
-                    "新增、修改、停用座位。停用前須先取消該座位所有未來預約；新增或啟用座位時，會依順位保留給候補者。",
-                    new String[]{"座位編號", "自習室", "狀態", "未來有效預約"}, new int[]{120, 160, 100, 120});
+                    "新增、修改、停用座位。停用前須先取消該座位所有尚未結束的有效預約（含使用中）；新增或啟用座位時，會依順位保留給候補者。",
+                    new String[]{"座位編號", "自習室", "狀態", "未結束有效預約"}, new int[]{120, 160, 100, 120});
             UiStyle.styleCombo(roomBox);
             service.getStudyRooms().forEach(roomBox::addItem);
             roomBox.addActionListener(e -> refresh());
@@ -193,10 +193,10 @@ final class AdminPanels {
         private void disableSelected() {
             SeatAdminView s = selected();
             if (s == null) return;
-            // C49：還有未來預約時先提示，不必先填原因（服務端仍會再檢查一次）
+            // C49：還有尚未結束的有效預約（含使用中）時先提示，不必先填原因（服務端仍會再檢查一次）
             if (s.activeReservations() > 0) {
                 JOptionPane.showMessageDialog(this, "座位 " + s.seatLabel() + " 還有 " + s.activeReservations()
-                        + " 筆未來預約，請先在「所有預約」取消後再停用。", "停用座位", JOptionPane.WARNING_MESSAGE);
+                        + " 筆尚未結束的有效預約（含正在使用中），請先在「所有預約」取消後再停用。", "停用座位", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             String reason = ask("停用座位 " + s.seatLabel() + " 的原因（可留空）：\n歷史預約紀錄不會刪除。", "停用座位");

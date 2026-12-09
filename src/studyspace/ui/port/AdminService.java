@@ -48,7 +48,7 @@ public interface AdminService {
 
     ActionResult renameSeat(String adminId, long seatId, String newLabel);
 
-    /** C49：須先取消該座位所有未來預約；C57：取消其未確認保留，候補者恢復等待並保留原順位。 */
+    /** C49：須先取消該座位所有尚未結束的有效預約（含正在使用中的已報到預約）；C57：取消其未確認保留，候補者恢復等待並保留原順位。 */
     ActionResult disableSeat(String adminId, long seatId, String reason);
 
     /** 重新啟用座位，視同座位釋出（比照 C58）。 */

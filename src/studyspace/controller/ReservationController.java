@@ -26,6 +26,11 @@ public final class ReservationController implements ReservationService {
     }
 
     @Override
+    public LocalDateTime now() {
+        return x.now();
+    }
+
+    @Override
     public List<SeatView> searchSeats(String roomId, LocalDate date, int slotNo) {
         if (date == null) return List.of();
 

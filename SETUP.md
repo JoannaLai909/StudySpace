@@ -1,3 +1,5 @@
+> **歷史文件**：本檔是組員 C 早期 phase 2 補丁的說明，內容已過時。安裝與執行方式請看 `README.md` §17。
+
 # StudySpace — member C backend phase 2 (implementation patch)
 
 This is a technical implementation patch, not the official CRC Cards or Class Diagram. It supersedes the earlier SQLite Starter. Merge only `src/studyspace/{db,dao,controller,security}` and `tests/studyspace/db` into your existing repository. The only earlier starter file replaced is `db/Database.java`; the earlier DatabaseSmokeTest is unchanged. Do not replace Main.java, Swing UI, DemoBackend or `ui/port` files. Confirm statuses, method ownership and domain model with the team before formal delivery. No GitHub change has been made.

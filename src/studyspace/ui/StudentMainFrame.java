@@ -164,6 +164,7 @@ public final class StudentMainFrame extends JFrame {
 
     private void logout() {
         notificationPanel.stopTimer();
+        myReservationsPanel.stopTimer();
         dispose();
         onLogout.run();
     }

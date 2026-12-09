@@ -4,17 +4,13 @@
 
 ## 1. 執行方式
 
-需要 JDK 17 以上，以及 `lib/` 內的三個 JAR（下載指令見 `docs/member-C-backend.md` §2）。
+需要 JDK 17 以上；三個 JAR 已放在 `lib/`。完整安裝說明（含 Windows）見 `README.md` §17，最簡單是執行啟動檔：
 
 ```bash
-mkdir -p out
-javac --release 17 -encoding UTF-8 -cp 'lib/*' -d out $(find src tests -name '*.java')
-java -cp 'out:lib/*' studyspace.Main                       # 正式 SQLite 後端，資料庫 data/studyspace.db
-java -cp 'out:lib/*' studyspace.Main data/my-test.db       # 指定資料庫檔案
-java -cp 'out:lib/*' studyspace.Main --demo                # DEMO ONLY 記憶體假資料
+./run.sh                    # 正式 SQLite 後端，資料庫 data/studyspace.db（Windows：run.bat）
+./run.sh data/my-test.db    # 指定資料庫檔案
+./run.sh --demo             # DEMO ONLY 記憶體假資料
 ```
-
-Windows 將 `out:lib/*` 改為 `out;lib/*`。
 
 - 第一次啟動時，若資料庫**完全沒有任何帳號**，會自動建立 TEST ONLY 測試帳號（s001、s002、s003 停用、admin），之後不再建立（`TestAccounts.seedIfEmpty`）。
 - 啟動時及每次操作前都會先執行 `SqliteLifecycle.processExpired`（C26）。

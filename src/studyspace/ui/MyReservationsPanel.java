@@ -43,6 +43,9 @@ public final class MyReservationsPanel extends JPanel {
     private final JButton checkInButton = UiStyle.primary("報到");
     private final JLabel countLabel = UiStyle.hint("");
     private List<ReservationView> current = new ArrayList<>();
+    /** 下一個會改變按鈕狀態的時間點（時段開始、報到期限、時段結束）；到了就自動重新整理。 */
+    private java.time.LocalDateTime nextBoundary;
+    private final javax.swing.Timer boundaryTimer = new javax.swing.Timer(1000, e -> refreshIfBoundaryPassed());
 
     public MyReservationsPanel(ReservationService service, String studentId, Runnable onDataChanged) {
         super(new BorderLayout(0, 16));
@@ -62,6 +65,19 @@ public final class MyReservationsPanel extends JPanel {
         checkInButton.addActionListener(e -> checkInSelected());
         table.getSelectionModel().addListSelectionListener(e -> updateCancelButton());
         refresh();
+        boundaryTimer.start();
+    }
+
+    /** 停留在這一頁時，跨過時段開始／報到期限／時段結束就重新讀取，讓「報到」「取消」按鈕跟著時間更新。 */
+    private void refreshIfBoundaryPassed() {
+        if (nextBoundary != null && !service.now().isBefore(nextBoundary)) {
+            refresh();
+        }
+    }
+
+    /** 登出時停止計時器。 */
+    public void stopTimer() {
+        boundaryTimer.stop();
     }
 
     private JComponent buildTable() {
@@ -88,6 +104,9 @@ public final class MyReservationsPanel extends JPanel {
 
     /** 重新讀取預約紀錄。 */
     public void refresh() {
+        // 重新整理後保留原本選取的那筆預約
+        ReservationView before = selected();
+        Long keepId = before == null ? null : before.reservationId();
         current = service.getMyReservations(studentId);
         tableModel.setRowCount(0);
         for (ReservationView r : current) {
@@ -96,9 +115,37 @@ public final class MyReservationsPanel extends JPanel {
                     r.slot().toString(), UiStyle.fmt(r.checkInDeadline()), r.statusText()
             });
         }
-        long active = current.stream().filter(r -> "有效預約".equals(r.statusText())).count();
-        countLabel.setText("共 " + current.size() + " 筆，有效預約 " + active + " 筆（上限 3 筆）");
+        // C28／C38：有效預約 = 尚未報到的有效預約 + 已報到但時段尚未結束（結束後會轉為「已結束」）
+        long active = current.stream()
+                .filter(r -> "有效預約".equals(r.statusText()) || "已報到".equals(r.statusText()))
+                .count();
+        countLabel.setText("共 " + current.size() + " 筆，有效預約 " + active + " 筆（上限 3 筆，已報到也計入）");
+        if (keepId != null) {
+            for (int i = 0; i < current.size(); i++) {
+                if (current.get(i).reservationId() == keepId) {
+                    int view = table.convertRowIndexToView(i);
+                    table.setRowSelectionInterval(view, view);
+                    break;
+                }
+            }
+        }
+        nextBoundary = computeNextBoundary();
         updateCancelButton();
+    }
+
+    /** 從目前所有預約中，找出現在之後最近的一個時間點（時段開始、報到期限、時段結束）。 */
+    private java.time.LocalDateTime computeNextBoundary() {
+        java.time.LocalDateTime now = service.now();
+        java.time.LocalDateTime next = null;
+        for (ReservationView r : current) {
+            for (java.time.LocalDateTime t : new java.time.LocalDateTime[]{
+                    r.date().atTime(r.slot().start()), r.checkInDeadline(), r.date().atTime(r.slot().end())}) {
+                if (t != null && t.isAfter(now) && (next == null || t.isBefore(next))) {
+                    next = t;
+                }
+            }
+        }
+        return next;
     }
 
     private void cancelSelected() {

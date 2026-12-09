@@ -351,6 +351,8 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 |---|---|
 | C55 | 候補確認後的報到期限：若在時段開始前確認，視同一般預約，於時段開始後 15 分鐘內報到（C15、C37）；若在時段開始後確認，於確認後 10 分鐘內報到（C13、C16），且不超過時段結束時間（C17）。 |
 
+> 補充（v4.2）：確認時間**恰好等於時段開始的那一秒**，視為「時段開始後確認」，報到期限為確認後 10 分鐘（不超過時段結束）。領域類別、正式 SQLite、DEMO 與測試皆採此做法。
+
 ### 6.9 第八批規則 C56–C57
 
 **更新版本：v3.8**
@@ -420,7 +422,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 - [x] 學生同時最多可持有幾筆有效候補？→ 3 筆（C52）
 - [x] 學生如何報到？→ 登入後按「報到」（C54）
-- [ ] 座位編號格式（例如 A-01 或全系統流水號）→ **交由組員 C 設計資料表時決定**，決定後更新 §4.1。必須符合 §4.1：不同自習室可使用相同顯示編號，但系統須正確辨識所屬自習室。
+- [x] 座位編號格式 → 採「自習室代號-兩位數流水號」，例如 A-01（組員 C 決定）；不同自習室可使用相同顯示編號，系統以 seat_id 辨識所屬自習室。
 
 > 新的待決事項仍應由五位組員共同決定。
 >
@@ -765,7 +767,7 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 - 時段開始前嘗試報到（不可提前報到，C37）。
 - 時段開始後 15 分鐘內按「報到」（C54）。
-- 剛好在 15 分鐘整（例如 14:15:00）報到，視為逾時（C45、C46）。
+- 剛好在 15 分鐘整（例如 14:15:00）報到，視為逾時（C15、C46；一般報到期限與 C45 的候補確認期限採相同原則：到達期限的當下即逾時）。
 - 超過期限後嘗試報到。
 - 程式重新啟動後檢查過期預約。
 - 已取消的預約再次嘗試報到。
@@ -853,7 +855,7 @@ AI 不可代替組員完成：
 
 > 我正在開發 StudySpace 校園自習室座位預約與候補管理系統。
 >
-> 請以提供的最新版 README 為共同背景，嚴格遵守 C01–C34。
+> 請以提供的最新版 README 為共同背景，嚴格遵守 C01–C58。
 >
 > 特別注意：C12 已改成 25 分鐘候補保留啟動門檻。
 >
@@ -901,26 +903,54 @@ AI 不可代替組員完成：
 
 ## 🚀 17. 安裝及執行方式
 
-目前預設啟動正式 SQLite 後端（組員 E 整合）；完整說明見 `docs/member-E-integration.md`。
-
 ### 17.1 環境需求
 
-- Java 17 以上（開發時使用 Java 21）
-- `lib/` 內的 SQLite JDBC 與 SLF4J 三個 JAR（下載指令見 `docs/member-C-backend.md` §2）；只用 `--demo` 模式則不需要
+| 項目 | 說明 |
+|---|---|
+| JDK | Java 17 以上（開發與測試使用 JDK 21）。執行 `javac -version` 應顯示 17 以上；只有 JRE 無法編譯 |
+| SQLite JDBC | `lib/sqlite-jdbc-3.50.3.0.jar`（org.xerial） |
+| SLF4J | `lib/slf4j-api-1.7.36.jar`、`lib/slf4j-nop-1.7.36.jar`（SQLite JDBC 需要的記錄套件） |
+
+三個 JAR 已放在專案的 `lib/` 資料夾，不需要另外下載。若 `lib/` 遺失，可從 Maven Central 下載相同版本：
+`https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.50.3.0/`、`https://repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.36/`、`https://repo1.maven.org/maven2/org/slf4j/slf4j-nop/1.7.36/`，放回 `lib/` 即可。
 
 ### 17.2 編譯與執行
 
-在專案根目錄執行：
+**最簡單的方式：執行啟動檔**（會先編譯再啟動）。在專案根目錄：
+
+| 平台 | 正式 SQLite 模式 | 指定資料庫檔 | DEMO ONLY 記憶體假資料 |
+|---|---|---|---|
+| macOS／Linux | `./run.sh` | `./run.sh data/demo.db` | `./run.sh --demo` |
+| Windows | 雙擊 `run.bat`，或在命令提示字元輸入 `run.bat` | `run.bat data\demo.db` | `run.bat --demo` |
+
+**手動指令**（與啟動檔相同）：
+
+macOS／Linux（Terminal）：
 
 ```bash
-javac --release 17 -encoding UTF-8 -cp 'lib/*' -d out $(find src tests -name '*.java')
-java -cp 'out:lib/*' studyspace.Main            # 正式 SQLite（data/studyspace.db）
-java -cp 'out:lib/*' studyspace.Main --demo     # DEMO ONLY 記憶體假資料
+javac --release 17 -encoding UTF-8 -cp "lib/*" -sourcepath src -d out src/studyspace/Main.java
+java -cp "out:lib/*" studyspace.Main
 ```
 
-Windows 將 `out:lib/*` 改為 `out;lib/*`。第一次啟動時若資料庫沒有任何帳號，會自動建立下方的測試帳號。
+Windows（PowerShell 或命令提示字元）：
+
+```powershell
+javac --release 17 -encoding UTF-8 -cp "lib/*" -sourcepath src -d out src/studyspace/Main.java
+java -cp "out;lib/*" studyspace.Main
+```
+
+說明：
+- 編譯只要指定 `Main.java`，`-sourcepath src` 會自動一起編譯程式用到的所有類別；兩個平台的編譯指令相同，**只有執行時的 classpath 分隔符號不同**（macOS／Linux 用 `:`，Windows 用 `;`）。
+- 不加參數時使用預設資料庫 `data/studyspace.db`（第一次啟動會自動建立資料夾與資料庫）；加上檔案路徑則使用指定的資料庫，例如展示用的 `data/demo.db`。
+- `--demo` 使用記憶體假資料（DEMO ONLY），不會建立資料庫，也沒有管理員功能。
+- 傳入其他以 `-` 開頭的參數（例如 `--help`）只會顯示用法，不會被當成資料庫路徑。
+- 測試程式（`tests/`）的編譯方式見 §17.6。
+
+已實際驗證：macOS（JDK 21）從乾淨解壓的資料夾執行 `./run.sh` 可編譯、啟動、建立資料庫並登入。**Windows 尚未實機測試**，啟動檔與指令依 JDK 官方用法撰寫。
 
 ### 17.3 測試帳號（TEST ONLY）
+
+第一次啟動時，若資料庫完全沒有帳號，會自動建立下列測試帳號（之後不再建立）。登入畫面不顯示測試帳號，請依下表輸入。
 
 | 帳號 | 密碼 | 說明 |
 |---|---|---|
@@ -929,23 +959,65 @@ Windows 將 `out:lib/*` 改為 `out;lib/*`。第一次啟動時若資料庫沒�
 | s003 | test123 | 已停用的學生帳號，用來測試無法登入（C53） |
 | admin | admin123 | 管理員（座位、預約、學生帳號管理；`--demo` 模式不提供） |
 
-登入畫面不顯示測試帳號，請依上表輸入。程式內只保存密碼雜湊值；以上皆為假資料，不得使用真實學生資料。
+程式內只保存密碼雜湊值；以上皆為假資料，不得使用真實學生資料。
 
-### 17.4 系統展示操作流程（核心用例 Make Reservation）
+### 17.4 展示資料準備（製造「額滿」情境）
 
-依 Activity Diagram 與 UCD 的順序展示：
+全新資料庫只有兩位可用學生，而最小的 Study Room A 有 10 個座位、一人同時段只能預約一個座位，所以無法直接做出「額滿 → 候補」。展示前請用**獨立的展示資料庫**依下列步驟準備（不要在正式資料庫操作）：
+
+1. 用展示資料庫啟動：`./run.sh data/demo.db`（Windows：`run.bat data\demo.db`）。若要重來，關閉程式後刪除 `data/demo.db` 再啟動即可。
+2. 以 `admin` 登入 →「座位管理」→ 自習室選 Study Room A → 依序選取 **A-02 到 A-10**，按「停用座位」（原因可留空）。A 室只剩 A-01 可用。
+3. 登出，以 `s002` 登入 →「座位預約」→ 日期選**明天**、Study Room A、Slot 1 → 點 A-01 → 確認預約。A 室此時段已額滿。
+
+說明：停用座位會影響此資料庫的所有日期，所以只在展示資料庫操作；停用的座位歷史紀錄不會刪除（C34），展示後可用「啟用座位」恢復。
+
+### 17.5 系統展示操作流程（核心用例 Make Reservation）
+
+依 Activity Diagram 與 UCD 的順序展示（接續 §17.4 的展示資料庫）：
 
 1. 以 `s001` 登入（Log In）。
-2. 在「座位預約」選擇自習室、日期（今天起 7 天內）與時段，系統顯示座位狀況（Search Seats）。
-3. 點選綠色座位 → 確認預約 → 顯示預約成功與報到期限（Make Reservation）。
-4. 例外情境：
+2. 「座位預約」選擇明天、Study Room A、Slot 1：顯示座位狀況，全部不可預約，並顯示「此時段已額滿」（Search Seats，C39）。
+3. 按「登記候補」→ 確認 → 顯示候補成功與順位「第 1 位」（Join Waitlist，extend）。
+4. 改選 Study Room B、同一天同一時段 → 點綠色座位 B-01 → 確認視窗會提醒「您在此時段已登記候補，預約成功後該候補將自動取消」（UCD S-1）→ 確認 → 顯示預約成功、自習室、座位、日期時段與報到期限（時段開始後 15 分鐘）。訊息最後一行顯示「同時段候補已自動取消」（UCD S-2，C43）。
+5. 「候補登記」頁：原本的候補狀態為「已取消」，紀錄仍保留（C44）。
+6. 「我的預約」頁：顯示剛建立的預約與報到期限；有效預約筆數顯示在右上（已報到、時段尚未結束的預約也計入，C38）。
+7. 例外情境：
    - 選擇已開始的時段：座位全部不可預約（C35）。
    - 選擇與自己已有預約重疊的時段：顯示時段重疊（C18）。
    - 已有 3 筆有效預約時再預約：顯示已達上限（C28）。
-5. 額滿時段：按「登記候補」（Join Waitlist，extend）。
-6. 在同時段已有候補的情況下預約：系統提醒並在預約成功後自動取消該候補（C43）。
-7. 「我的預約」可查看預約、時段開始後按「報到」、時段開始前取消預約。
-8. 以 `admin` 登入可展示座位、預約、學生帳號管理與操作紀錄。
+8. 報到（Check In）：時段開始後、報到期限前，在「我的預約」選取該筆按「報到」。停留在此頁時，跨過時段開始、報到期限或時段結束，按鈕會自動更新，不必重新整理（C37）。
+9. 以 `admin` 登入可展示座位管理、所有預約（取消須填原因，C51）、學生帳號管理與操作紀錄（C33）。
+
+### 17.6 測試程式
+
+```bash
+javac --release 17 -encoding UTF-8 -cp "lib/*" -sourcepath src -d out $(find tests -name '*.java')
+java -cp "out:lib/*" studyspace.domain.DomainSmokeTest
+java -cp "out:lib/*" studyspace.db.DatabaseSmokeTest
+java -cp "out:lib/*" studyspace.db.BackendSmokeTest
+java -cp "out:lib/*" studyspace.db.SqliteLifecycleSmokeTest
+java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
+```
+
+每個測試成功時會印出 `PASS: ...`。Windows 將 `out:lib/*` 改為 `out;lib/*`，第一行的 `$(find tests -name '*.java')` 改為 `(Get-ChildItem tests -Recurse -Filter *.java).FullName`（PowerShell）。
+
+### 17.7 程式與 UML 對照（核心用例 Make Reservation）
+
+`ReservationController` 依 Sequence Diagram 的順序呼叫領域物件。`DomainLoader` 在同一筆資料庫交易中，把需要的資料從 SQLite 讀成 Class Diagram 的物件（同一筆資料只建立一個物件，關聯才會一致）；判斷由領域物件負責，寫入資料庫仍由 DAO 完成。
+
+| Sequence Diagram 訊息 | 程式位置 |
+|---|---|
+| `searchSeats(roomId, date, slotNo)` | `ReservationController.searchSeats` |
+| `hasStarted(date, now)` | `TimeSlot.hasStarted`（查詢時與確認預約時各檢查一次，C35） |
+| `getAvailableSeats(date, slot, now)` | `StudyRoom.getAvailableSeats` → 每個 `Seat.isAvailable` |
+| `hasActiveWaitlistAt(...)` → `hasWaitlistConflict(...)` | `ReservationController.hasActiveWaitlistAt` → `Student.hasWaitlistConflict`（UCD S-1 提醒） |
+| `makeReservation(...)` | `ReservationController.makeReservation` |
+| `isAvailable(date, slot, now)` | `Seat.isAvailable`（UCD 步驟 7 重新確認座位） |
+| `isEnabled()`、`countActiveReservations(now)`、`hasReservationConflict(...)` | `Student` 的同名方法（UCD 步驟 8，C18／C28／C38） |
+| `<<create>> Reservation`、`calculateCheckInDeadline()` | `new Reservation(student, seat, slot, date, now)`、`Reservation.calculateCheckInDeadline`（C15） |
+| `updateStatus(CANCELLED)` | `WaitlistEntry.updateStatus`，再由 DAO 寫入並釋出保留座位（UCD S-2，C43） |
+
+狀態圖的轉換對應：Reservation 的 `checkIn(now)`、`updateStatus(status)`、`cancelReservation(...)`；WaitlistEntry 的 `updateStatus(status)`。
 
 各部分說明見 `docs/member-A-ui.md`、`docs/member-B-reservation.md`、`docs/member-C-backend.md`、`docs/member-D.md`、`docs/member-E-integration.md`。
 
@@ -969,6 +1041,29 @@ Windows 將 `out:lib/*` 改為 `out;lib/*`。第一次啟動時若資料庫沒�
 | v3.9 | 2026/12/03 | 修改 C39：改回「額滿才可登記候補」。原因：C08 規定候補不指定座位，有空位時候補只會讓候補者比直接預約的人更晚取得座位 |
 | v4.0 | 2026/12/03 | 新增 C58（管理員新增座位視同座位釋出）；**規則凍結**：C01–C58 已完成完整情境檢查，之後僅在發現矛盾時修改 |
 | v4.1 | 2026/12/03 | §9.2 移除 `Record Admin Action`（改為 `Cancel Reservation` 的流程步驟），Use Case 由 18 個減為 17 個；規則 C01–C58 不變 |
+| v4.2 | 2026/12/09 | 規則 C01–C58 不變，只補充說明與修正文件、程式、圖（明細見下方「v4.2 變更明細」） |
+
+### v4.2 變更明細（講解用）
+
+**規則說明（不改規則本身）**
+- C55：確認時間恰好等於時段開始那一秒，視為開始後確認（確認後 10 分鐘）。見 §6.8。
+- 一般報到期限（C15）與 C45 相同，到達期限當下即逾時；§13.2 的引用已修正。
+- 座位編號格式定為 A-01（§7.5 已決議）。
+- 組內規則 Word（`StudySpace_Shared_Project_Rules.docx`，v1.0）為**歷史版本**：其中「剩餘不足 15 分鐘不再建立新保留」已由 C12／C30（至少剩 25 分鐘）取代；15 分鐘是保留建立後的確認期限（C09）。一律以本 README 為準。
+- C49 停用座位：只要座位還有**尚未結束的有效預約（含正在使用中的已報到預約）**就不能停用。
+
+**程式**
+- 預約流程依 Sequence Diagram 呼叫領域物件（新增 `DomainLoader`，見 §17.7）。
+- 「我的預約」：停留在頁面上時，跨過時段開始、報到期限、時段結束會自動重新整理，「報到」「取消」按鈕跟著更新，並保留原本選取的那筆；有效預約筆數把已報到、時段尚未結束的預約也算進去（C38）。
+- 管理員停用座位的提示改為「尚未結束的有效預約（含正在使用中）」，表格欄位改名「未結束有效預約」。
+- `Main`：其他以 `-` 開頭的參數只顯示用法，不會被當成資料庫路徑。
+- 新增啟動檔 `run.sh`（macOS／Linux）、`run.bat`（Windows），三個 JAR 放進 `lib/`。
+
+**UML 與分析文件**
+- Sequence Diagram：已開始時段回傳「全部不可預約的座位清單」；確認預約時重新檢查 `hasStarted`；`updateStatus` 為 void，不畫回傳；修正 `<<create>>` 顯示。
+- Activity Diagram／UCD：候補分支限定「時段尚未開始」；7a 補上「按確認時時段已開始」。
+- Class Diagram／CRC：只保留 7 個類別（依課程範例不含畫面類別）；關聯線加上名稱；ReservationController 補上與 Seat、WaitlistEntry 的相依；WaitlistEntry 的 studyRoom、date、timeSlot 標為衍生屬性（`/`，經由 Waitlist 取得）。
+- State-chart：Reservation 補上管理員取消（含已報到，C48）；新增 WaitlistEntry 狀態圖，含保留座位被停用時恢復等待（C57）、放棄保留或另訂同時段時取消（C43）。
 
 ### 規則修改程序
 
@@ -1019,7 +1114,7 @@ Windows 將 `out:lib/*` 改為 `out;lib/*`。第一次啟動時若資料庫沒�
 - 報到：學生登入後按「報到」
 - 五人採階段式 UML 審查制度
 
-尚未定案的事項列於第 7 章（目前僅剩座位編號格式，交由組員 C 決定）。
+第 7 章的邊界情境已全部決議。
 
 ---
 

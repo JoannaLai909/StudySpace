@@ -115,10 +115,10 @@ public final class AdminController implements AdminService {
             var seat = admin.seat(c, seatId).orElse(null);
             if (seat == null) return ActionResult.fail("找不到此座位");
             if (!seat.enabled()) return ActionResult.fail("此座位已是停用狀態");
-            // C49：停用前須先取消該座位所有未來的預約（C34：不刪除歷史預約）
+            // C49：停用前須先取消該座位所有尚未結束的有效預約（RESERVED 與正在使用中的 CHECKED_IN）；C34：不刪除歷史預約
             if (seat.activeReservations() > 0)
                 return ActionResult.fail("座位 " + seat.label() + " 還有 " + seat.activeReservations()
-                        + " 筆未來預約，請先在「所有預約」取消後再停用（C49）。");
+                        + " 筆尚未結束的有效預約（含正在使用中），請先在「所有預約」取消後再停用（C49）。");
             // C57：取消尚未確認的候補保留，候補者恢復等待並保留原順位
             var holds = admin.pendingHoldsForSeat(c, seatId);
             for (var h : holds) {

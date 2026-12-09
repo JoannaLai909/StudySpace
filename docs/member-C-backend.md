@@ -15,43 +15,19 @@
 | `src/studyspace/controller/BackendContext.java` | 共用 DAO、時鐘、交易與逾期處理入口 |
 | `src/studyspace/controller/Lifecycle.java` | 組員 D 的逾期、釋位、遞補及候補確認整合介面 |
 | `src/studyspace/domain/` | 9 個 Entity、3 個狀態 Enum，以及可獨立測試的領域邏輯 |
-| `src/studyspace/SqliteLauncher.java` | 正式 SQLite 後端啟動入口初版，待 Lifecycle 整合 |
+| `src/studyspace/SqliteLauncher.java` | 正式 SQLite 後端啟動入口（`Main` 預設使用） |
 | `tests/studyspace/db/`、`tests/studyspace/domain/` | DatabaseSmokeTest、BackendSmokeTest、DomainSmokeTest |
 
 Domain Classes：Student、StudyRoom、Seat、TimeSlot、Reservation、Waitlist、WaitlistEntry、TemporarySeatHold、Notification。狀態類別為 ReservationStatus、WaitlistEntryStatus、HoldStatus。
 
-目前資料庫交易仍以 DAO 及 SQL 為主；TimeSlot 與 Reservation 的共用時間邏輯已接入 Controller，並非所有 DAO 都已轉換為 Domain Entity Mapper。
+核心用例 Make Reservation 的流程（`ReservationController` 的 searchSeats、hasActiveWaitlistAt、makeReservation）由 `DomainLoader` 從資料庫載入 Student、StudyRoom、Seat、TimeSlot、Reservation、WaitlistEntry，依 Sequence Diagram 呼叫這些物件的方法判斷；寫入資料庫仍由 DAO 在同一筆交易完成（見 README §17.7）。其他功能（管理員、候補登記等）仍以 DAO 及 SQL 為主。
 
-## 2. 建置及執行（macOS/Linux，JDK 17 以上）
+## 2. 建置及執行
 
-詳細說明見根目錄 `SETUP.md`、`PHASE3.md`。已安裝依賴的組員可直接進行編譯，不須再下載。新環境在專案根目錄執行：
+安裝、編譯與執行方式統一寫在根目錄 `README.md` §17（含 macOS／Linux 與 Windows 指令、啟動檔 `run.sh`／`run.bat`）。
+三個 JAR（SQLite JDBC 3.50.3.0、SLF4J API／NOP 1.7.36）已放在 `lib/`。
 
-```bash
-mkdir -p lib out
-curl -fL https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.50.3.0/sqlite-jdbc-3.50.3.0.jar -o lib/sqlite-jdbc-3.50.3.0.jar
-curl -fL https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar -o lib/slf4j-api-1.7.36.jar
-curl -fL https://repo.maven.apache.org/maven2/org/slf4j/slf4j-nop/1.7.36/slf4j-nop-1.7.36.jar -o lib/slf4j-nop-1.7.36.jar
-javac --release 17 -encoding UTF-8 -cp 'lib/*' -d out $(find src tests -name '*.java')
-```
-
-目前 UI 的原有 Demo 啟動入口保留：
-
-```bash
-java -cp 'out:lib/*' studyspace.Main
-```
-
-**注意：此指令目前仍啟動 DemoBackend，並非正式 SQLite 後端。** 正式入口待真實 Lifecycle 完成後再由組員共同接線，不要以空白 Lifecycle 取代。
-
-### Windows PowerShell
-
-先將相同版本的三個 JAR 放入 `lib/`，然後執行：
-
-```powershell
-New-Item -ItemType Directory -Force out | Out-Null
-$sources = Get-ChildItem src,tests -Recurse -Filter *.java | ForEach-Object { $_.FullName }
-javac --release 17 -encoding UTF-8 -cp 'lib/*' -d out $sources
-java -cp 'out;lib/*' studyspace.Main
-```
+`studyspace.Main` 預設啟動**正式 SQLite 後端**（`data/studyspace.db`，可在參數指定其他資料庫檔）；加上 `--demo` 才使用 DemoBackend 記憶體假資料。
 
 ## 3. 初始化測試資料庫及帳號
 
@@ -66,7 +42,7 @@ java -cp 'out:lib/*' studyspace.db.TestAccounts --test-only data/studyspace-test
 | s001 | test123 | 學生 |
 | s002 | test123 | 學生 |
 | s003 | test123 | 停用學生（應拒絕登入） |
-| admin | admin123 | 管理員（完整管理功能待整合） |
+| admin | admin123 | 管理員（座位、預約、學生帳號管理） |
 
 已取得初始化訊息：`TEST ONLY accounts initialized (existing accounts preserved).` 現有帳號不會被覆蓋；測試帳號與 Demo 資料是不同的資料來源。
 
@@ -191,13 +167,13 @@ CRC Cards 已依照課程範例完成正面及背面格式，正式 PDF 不包�
 
 ### 程式整合
 
-- [ ] 完成 Lifecycle 的逾期處理、座位釋放及候補遞補。
-- [ ] 完成候補確認與報到功能。
-- [ ] 完成管理員相關功能。
-- [ ] 將正式 SQLite Backend 接入 Main。
-- [ ] 執行完整系統測試。
+- [x] 完成 Lifecycle 的逾期處理、座位釋放及候補遞補（組員 D）。
+- [x] 完成候補確認與報到功能（組員 D、E）。
+- [x] 完成管理員相關功能（組員 E）。
+- [x] 將正式 SQLite Backend 接入 Main（組員 E）。
+- [x] 執行完整系統測試。
 
-目前 Main 仍使用 DemoBackend，不代表正式 SQLite 後端已完成全部整合。
+`Main` 預設使用正式 SQLite 後端；`--demo` 才使用 DemoBackend。
 
 ## 9.4 文件管理
 
@@ -206,7 +182,7 @@ CRC Cards 已依照課程範例完成正面及背面格式，正式 PDF 不包�
 | docs/StudySpace_CRC_Make_Reservation.docx | CRC Cards（核心用例 Make Reservation，7 張；依課程範例不含畫面類別） |
 | Class Diagram | 正式類別圖與後續塑模依據 |
 | member-C-backend.md | 組員 C 的程式及塑模交接說明 |
-| SETUP.md | 開發環境建置說明 |
-| PHASE3.md | Domain Classes 實作說明 |
+| SETUP.md | 早期 phase 2 補丁說明（歷史文件，安裝請看 README §17） |
+| PHASE3.md | Domain Classes 實作說明（安裝請看 README §17） |
 
 若後續修改類別、方法、狀態或合作關係，須同步更新相關分析文件及程式。正式繳交前應由全組確認各項模型的一致性。
