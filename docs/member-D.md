@@ -70,7 +70,7 @@ Windows PowerShell 請將 classpath 改為 `out;lib/*`。測試完成後會輸�
   - `SqliteLifecycle` 已完整實作 `Lifecycle` 介面，可直接傳入 `SqliteLauncher.launch(databasePath, new SqliteLifecycle())` 替換原有的 Demo 後端。
   - `BackendContext` 在執行查詢或寫入前呼叫 `processExpired` 時，即可自動驅動所有逾期與遞補狀態更新。
 - **與 Sequence Diagram 的一致性**：
-  - 已核對登入與預約主流程的 Sequence Diagram（包含 `ReservationPanel`、`AuthenticationController`、`ReservationController`、`WaitlistController`、`TimeSlot`、`StudyRoom`、`Student`、`Reservation` 的互動與 C43 預約成功後自動取消同時段候補）。
+  - 核心用例 Make Reservation 的 Sequence Diagram（`docs/uml/SequenceDiagram.png`）只畫類別圖的 8 個類別：`ReservationPanel`、`ReservationController`、`TimeSlot`、`StudyRoom`、`Seat`、`Student`、`WaitlistEntry`、`Reservation`；Log In 與 Join Waitlist 以 `ref` 表示，並包含 C43 預約成功後自動取消同時段候補。
   - 後續繪製「候補確認（Accept Waitlist Offer）」與「逾期／釋位遞補（Process Expired / Release Seat）」的 Sequence Diagram 時，訊息名稱與狀態轉換應對照 `SqliteLifecycle` 的實作細節。
 - **待團隊確認事項**：
   - [ ] 確認 C55 在「恰好等於時段開始時間（`now.equals(slotStart)`）」時採用 10 分鐘報到期限是否為最終共識（目前與 `DemoBackend` 一致）。
