@@ -1,93 +1,353 @@
-sequenceDiagram
-    autonumber
-    actor Student
-    participant UI as ReservationPanel
-    participant ResCtrl as ReservationController
-    participant Slot as TimeSlot
-    participant Room as StudyRoom
-    participant Stu as Student
-    participant Seat as Seat
-    participant WaitEntry as WaitlistEntry
-    participant Res as Reservation
-
-    Student->>UI: Select Study Room, Date & Time Slot
-    UI->>ResCtrl: searchSeats(roomId, date, slotNo)
-    ResCtrl->>Slot: hasStarted(date, now)
-    Slot-->>ResCtrl: started
-
-    alt started == true
-        ResCtrl-->>UI: List<SeatView> (empty / slot started)
-        UI-->>Student: showMessage("Time Slot Has Started")
-    else started == false
-        ResCtrl->>Room: getAvailableSeats(date, slot, now)
-        Room-->>ResCtrl: availableSeats
-        ResCtrl-->>UI: List<SeatView>
-
-        alt availableSeats is empty
-            UI-->>Student: noAvailableSeat() & offerWaitlistOption()
-            opt Join Waitlist
-                Student->>UI: joinWaitlist()
-                UI->>ResCtrl: (waitlist request)
-                ResCtrl->>Stu: isEnabled()
-                Stu-->>ResCtrl: enabled
-                ResCtrl->>Stu: countActiveWaitlistEntries(now)
-                Stu-->>ResCtrl: activeWaitlistCount
-                ResCtrl->>Stu: hasWaitlistConflict(date, slot, now)
-                Stu-->>ResCtrl: hasConflict
-
-                alt eligible for waitlist
-                    ResCtrl->>WaitEntry: create WaitlistEntry(...)
-                    WaitEntry-->>ResCtrl: waitlistEntry
-                    ResCtrl-->>UI: ActionResult (waitlistConfirmed)
-                else not eligible
-                    ResCtrl-->>UI: ActionResult (rejectionReason)
-                end
-            end
-        else availableSeats is not empty
-            UI-->>Student: showAvailableSeats(availableSeats)
-            Student->>UI: Select Available Seat (seatLabel)
-            UI->>ResCtrl: hasActiveWaitlistAt(studentId, date, slotNo)
-            ResCtrl->>Stu: getWaitlistEntries()
-            Stu-->>ResCtrl: waitlistEntries
-            ResCtrl-->>UI: hasActiveWaitlist
-
-            opt hasActiveWaitlist == true
-                UI-->>Student: remindWaitlistAutoCancellation()
-            end
-
-            Student->>UI: Confirm Reservation
-            UI->>ResCtrl: makeReservation(studentId, roomId, date, slotNo, seatLabel)
-            ResCtrl->>Room: getAvailableSeats(date, slot, now)
-            Room-->>ResCtrl: currentAvailableSeats
-            ResCtrl->>Seat: isAvailable(date, slot, now)
-            Seat-->>ResCtrl: seatAvailable
-
-            alt seatAvailable == false
-                ResCtrl-->>UI: ActionResult ("Seat Unavailable")
-                UI-->>Student: promptReselectSeatOrSlot()
-            else seatAvailable == true
-                ResCtrl->>Stu: isEnabled()
-                Stu-->>ResCtrl: enabled
-                ResCtrl->>Stu: countActiveReservations(now)
-                Stu-->>ResCtrl: activeCount
-                ResCtrl->>Stu: hasReservationConflict(date, slot, now)
-                Stu-->>ResCtrl: hasConflict
-
-                alt account disabled / 3 active reservations / overlapping time slot
-                    ResCtrl-->>UI: ActionResult (rejectionReason)
-                else eligible
-                    ResCtrl->>Res: create Reservation(...)
-                    ResCtrl->>Res: calculateCheckInDeadline()
-                    Res-->>ResCtrl: checkInDeadline
-
-                    opt has active waitlist entry in same time slot
-                        ResCtrl->>WaitEntry: updateStatus(CANCELLED)
-                        WaitEntry-->>ResCtrl: updated
-                    end
-
-                    ResCtrl-->>UI: ActionResult (reservation & checkInDeadline)
-                    UI-->>Student: displayReservationDetailsAndDeadline()
-                end
-            end
-        end
-    end
+<mxfile host="app.diagrams.net">
+  <diagram name="Sequence Diagram" id="sequence-diagram">
+  <mxGraphModel dx="1960" dy="1986" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="1986" math="0" shadow="0">
+   <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="c45" value="Student" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="46" y="20" width="28" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="c46" value="Student" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="46" y="1906" width="28" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="c47" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="60" y="86" as="sourcePoint" />
+        <mxPoint x="60" y="1906" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c48" value=":ReservationPanel" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="185" y="30" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c49" value=":ReservationPanel" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="185" y="1912" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c50" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="270" y="74" as="sourcePoint" />
+        <mxPoint x="270" y="1912" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c51" value=":ReservationController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="655" y="30" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c52" value=":ReservationController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="655" y="1912" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c53" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="74" as="sourcePoint" />
+        <mxPoint x="740" y="1912" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c54" value="t:TimeSlot" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="875" y="30" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c55" value="t:TimeSlot" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="875" y="1912" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c56" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="960" y="74" as="sourcePoint" />
+        <mxPoint x="960" y="1912" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c57" value="room:StudyRoom" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1055" y="30" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c58" value="room:StudyRoom" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1055" y="1912" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c59" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1140" y="74" as="sourcePoint" />
+        <mxPoint x="1140" y="1912" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c60" value="s:Student" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1235" y="30" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c61" value="s:Student" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1235" y="1912" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c62" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1320" y="74" as="sourcePoint" />
+        <mxPoint x="1320" y="1912" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c63" value="seat:Seat" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1415" y="30" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c64" value="seat:Seat" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1415" y="1912" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c65" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1500" y="74" as="sourcePoint" />
+        <mxPoint x="1500" y="1912" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c66" value="w:WaitlistEntry" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1595" y="30" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c67" value="w:WaitlistEntry" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1595" y="1912" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c68" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1680" y="74" as="sourcePoint" />
+        <mxPoint x="1680" y="1912" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c69" value="r:Reservation" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1775" y="30" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c70" value="r:Reservation" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F8FA;strokeColor=#333333;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="1775" y="1912" width="170" height="44" as="geometry" />
+    </mxCell>
+    <mxCell id="c71" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#999999;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1860" y="74" as="sourcePoint" />
+        <mxPoint x="1860" y="1912" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c1" value="1. refresh()" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="60" y="120" as="sourcePoint" />
+        <mxPoint x="270" y="120" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c2" value="2. searchSeats(roomId, date, slotNo)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="270" y="164" as="sourcePoint" />
+        <mxPoint x="740" y="164" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c3" value="3. hasStarted(date, now)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="208" as="sourcePoint" />
+        <mxPoint x="960" y="208" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c4" value="4. started" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="960" y="252" as="sourcePoint" />
+        <mxPoint x="740" y="252" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c5" value="5. getAvailableSeats(date, slot, now)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="296" as="sourcePoint" />
+        <mxPoint x="1140" y="296" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c6" value="6. availableSeats" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1140" y="340" as="sourcePoint" />
+        <mxPoint x="740" y="340" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c7" value="7. List&amp;lt;SeatView&amp;gt;" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="384" as="sourcePoint" />
+        <mxPoint x="270" y="384" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c8" value="8. joinWaitlist()" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="60" y="532" as="sourcePoint" />
+        <mxPoint x="270" y="532" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c9" value="opt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=24;boundedLbl=1;verticalAlign=middle;align=center;fillColor=none;strokeColor=#666666;fontStyle=1;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="30" y="480" width="670" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="c10" value="[Student joins waitlist (extension point: Join Waitlist)]" style="text;html=1;align=left;verticalAlign=middle;fontStyle=0;fontFamily=Helvetica;fontSize=13;fontColor=#222222;fontColor=#333333;" vertex="1" parent="1">
+      <mxGeometry x="88" y="482" width="600" height="22" as="geometry" />
+    </mxCell>
+    <mxCell id="c11" value="9. reserve(seatLabel)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="60" y="628" as="sourcePoint" />
+        <mxPoint x="270" y="628" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c12" value="10. hasActiveWaitlistAt(studentId, date, slotNo)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="270" y="672" as="sourcePoint" />
+        <mxPoint x="740" y="672" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c13" value="11. hasWaitlistConflict(date, slot, now)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="716" as="sourcePoint" />
+        <mxPoint x="1320" y="716" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c14" value="12. hasActiveWaitlist" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1320" y="760" as="sourcePoint" />
+        <mxPoint x="740" y="760" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c15" value="13. hasActiveWaitlist" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="804" as="sourcePoint" />
+        <mxPoint x="270" y="804" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c16" value="14. makeReservation(studentId, roomId, date, slotNo, seatLabel)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="270" y="848" as="sourcePoint" />
+        <mxPoint x="740" y="848" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c17" value="15. isEnabled()" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="892" as="sourcePoint" />
+        <mxPoint x="1320" y="892" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c18" value="16. enabled" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1320" y="936" as="sourcePoint" />
+        <mxPoint x="740" y="936" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c19" value="17. hasStarted(date, now)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="980" as="sourcePoint" />
+        <mxPoint x="960" y="980" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c20" value="18. started" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="960" y="1024" as="sourcePoint" />
+        <mxPoint x="740" y="1024" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c21" value="19. isAvailable(date, slot, now)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="1068" as="sourcePoint" />
+        <mxPoint x="1500" y="1068" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c22" value="20. seatAvailable" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1500" y="1112" as="sourcePoint" />
+        <mxPoint x="740" y="1112" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c23" value="21. countActiveReservations(now)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="1156" as="sourcePoint" />
+        <mxPoint x="1320" y="1156" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c24" value="22. activeCount" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1320" y="1200" as="sourcePoint" />
+        <mxPoint x="740" y="1200" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c25" value="23. hasReservationConflict(date, slot, now)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="1244" as="sourcePoint" />
+        <mxPoint x="1320" y="1244" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c26" value="24. hasConflict" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1320" y="1288" as="sourcePoint" />
+        <mxPoint x="740" y="1288" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c27" value="25. ActionResult (fail, reason)" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="1384" as="sourcePoint" />
+        <mxPoint x="270" y="1384" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c28" value="26. «create» Reservation" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="1470" as="sourcePoint" />
+        <mxPoint x="1860" y="1470" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c29" value="27. calculateCheckInDeadline()" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="1514" as="sourcePoint" />
+        <mxPoint x="1860" y="1514" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c30" value="28. checkInDeadline" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1860" y="1558" as="sourcePoint" />
+        <mxPoint x="740" y="1558" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c31" value="29. updateStatus(CANCELLED)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="1654" as="sourcePoint" />
+        <mxPoint x="1680" y="1654" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c32" value="opt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=24;boundedLbl=1;verticalAlign=middle;align=center;fillColor=none;strokeColor=#666666;fontStyle=1;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="620" y="1602" width="1140" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="c33" value="[hasActiveWaitlist == true]" style="text;html=1;align=left;verticalAlign=middle;fontStyle=0;fontFamily=Helvetica;fontSize=13;fontColor=#222222;fontColor=#333333;" vertex="1" parent="1">
+      <mxGeometry x="678" y="1604" width="1070" height="22" as="geometry" />
+    </mxCell>
+    <mxCell id="c34" value="30. ActionResult (success, reservation details)" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="740" y="1708" as="sourcePoint" />
+        <mxPoint x="270" y="1708" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c35" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=24;boundedLbl=1;verticalAlign=middle;align=center;fillColor=none;strokeColor=#666666;fontStyle=1;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="160" y="1332" width="1770" height="404" as="geometry" />
+    </mxCell>
+    <mxCell id="c36" value="[account disabled / slot started / seat unavailable / 3 active reservations / overlapping slot]" style="text;html=1;align=left;verticalAlign=middle;fontStyle=0;fontFamily=Helvetica;fontSize=13;fontColor=#222222;fontColor=#333333;" vertex="1" parent="1">
+      <mxGeometry x="218" y="1334" width="1700" height="22" as="geometry" />
+    </mxCell>
+    <mxCell id="c37" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#666666;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="160" y="1418" as="sourcePoint" />
+        <mxPoint x="1930" y="1418" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c38" value="[eligible]" style="text;html=1;align=left;verticalAlign=middle;fontStyle=0;fontFamily=Helvetica;fontSize=13;fontColor=#222222;fontColor=#333333;" vertex="1" parent="1">
+      <mxGeometry x="168" y="1420" width="1700" height="22" as="geometry" />
+    </mxCell>
+    <mxCell id="c39" value="31. showResult(result, title)" style="html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;strokeWidth=1.2;align=left;spacingLeft=6;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="270" y="1762" as="sourcePoint" />
+        <mxPoint x="270" y="1788" as="targetPoint" />
+        <Array as="points"><mxPoint x="320" y="1762" /><mxPoint x="320" y="1788" /></Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c40" value="32. result message" style="html=1;endArrow=open;endSize=8;dashed=1;strokeColor=#333333;strokeWidth=1.2;verticalAlign=bottom;labelBackgroundColor=none;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="270" y="1822" as="sourcePoint" />
+        <mxPoint x="60" y="1822" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c41" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=24;boundedLbl=1;verticalAlign=middle;align=center;fillColor=none;strokeColor=#666666;fontStyle=1;fontFamily=Helvetica;fontSize=13;fontColor=#222222;" vertex="1" parent="1">
+      <mxGeometry x="20" y="428" width="1920" height="1422" as="geometry" />
+    </mxCell>
+    <mxCell id="c42" value="[availableSeats is empty]" style="text;html=1;align=left;verticalAlign=middle;fontStyle=0;fontFamily=Helvetica;fontSize=13;fontColor=#222222;fontColor=#333333;" vertex="1" parent="1">
+      <mxGeometry x="78" y="430" width="1850" height="22" as="geometry" />
+    </mxCell>
+    <mxCell id="c43" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#666666;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="20" y="576" as="sourcePoint" />
+        <mxPoint x="1940" y="576" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="c44" value="[availableSeats is not empty]" style="text;html=1;align=left;verticalAlign=middle;fontStyle=0;fontFamily=Helvetica;fontSize=13;fontColor=#222222;fontColor=#333333;" vertex="1" parent="1">
+      <mxGeometry x="28" y="578" width="1850" height="22" as="geometry" />
+    </mxCell>
+   </root>
+  </mxGraphModel>
+  </diagram>
+</mxfile>
