@@ -19,25 +19,25 @@
         <mxCell id="5oLgxxYjAunWtyLSRoeE-30" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.313;entryY=0.017;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=none;endFill=0;" target="5oLgxxYjAunWtyLSRoeE-10">
           <mxGeometry relative="1" x="-0.3891" as="geometry">
             <mxPoint x="54.97101449275374" y="20" as="targetPoint" />
-          </mxGeometry>
+          <Array as="points"><mxPoint x="45" y="165" /><mxPoint x="407" y="165" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="5oLgxxYjAunWtyLSRoeE-36" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=none;endFill=0;" target="5oLgxxYjAunWtyLSRoeE-20">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="Admin" vertex="1">
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="Admin&lt;br&gt;管理員" vertex="1">
           <mxGeometry height="60" width="30" x="30" y="660" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-2" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Manage Seats" vertex="1">
-          <mxGeometry height="60" width="150" x="150" y="210" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-2" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Manage Seats&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;管理座位&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="150" y="204.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-4" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;View All Reservations&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="150" y="320" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-4" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="View All Reservations&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;查看所有預約&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="150" y="314.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-5" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Manage Student Accounts&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="150" y="430" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-5" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Manage Student Accounts&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;管理學生帳號&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="150" y="424.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-7" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Release Seat&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="150" y="800" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-7" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Release Seat&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;釋出座位&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="150" y="794.0" as="geometry" />
         </mxCell>
         <mxCell id="5oLgxxYjAunWtyLSRoeE-53" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" target="5oLgxxYjAunWtyLSRoeE-7">
           <mxGeometry relative="1" as="geometry" />
@@ -45,17 +45,17 @@
         <mxCell id="5oLgxxYjAunWtyLSRoeE-54" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" target="5oLgxxYjAunWtyLSRoeE-9">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-8" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Create Temporary Seat Hold&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="150" y="920" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-8" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Create Temporary Seat Hold&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;建立暫時保留座位&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="150" y="914.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-9" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Send Notification&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="150" y="1030" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-9" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Send Notification&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;發送系統通知&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="150" y="1024.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-10" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Log In&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="360" y="210" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-10" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Log In&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;登入&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="360" y="204.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-11" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Search Seats&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="210" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-11" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Search Seats&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;查詢座位&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="204.0" as="geometry" />
         </mxCell>
         <mxCell id="5oLgxxYjAunWtyLSRoeE-51" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-12" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" target="5oLgxxYjAunWtyLSRoeE-10">
           <mxGeometry relative="1" as="geometry" />
@@ -63,43 +63,43 @@
         <mxCell id="5oLgxxYjAunWtyLSRoeE-72" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" target="5oLgxxYjAunWtyLSRoeE-11">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-12" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Make Reservation&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="320" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-12" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Make Reservation&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;預約座位&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="314.0" as="geometry" />
         </mxCell>
         <mxCell id="5oLgxxYjAunWtyLSRoeE-61" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" target="5oLgxxYjAunWtyLSRoeE-12">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-13" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Join Waitlist&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="430" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-13" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Join Waitlist&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;登記候補&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="424.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-14" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;View Waitlist Status&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="520" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-14" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="View Waitlist Status&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;查看候補狀態&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="514.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-15" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;View Notification&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="590" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-15" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="View Notification&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;查看通知&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="584.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-16" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Accept Waitlist Offer" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="720" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-16" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Accept Waitlist Offer&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;確認候補座位&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="714.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-17" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Cancel Waitlist Entry&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="800" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-17" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Cancel Waitlist Entry&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;取消候補&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="794.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-18" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Check In&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="920" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-18" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Check In&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;報到&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="914.0" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-19" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;View Reservation Record&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="150" x="570" y="1030" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-19" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="View Reservation Record&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;查看預約紀錄&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="570" y="1024.0" as="geometry" />
         </mxCell>
         <mxCell id="5oLgxxYjAunWtyLSRoeE-52" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-20" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" target="5oLgxxYjAunWtyLSRoeE-7">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-20" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Cancel Reservation" vertex="1">
-          <mxGeometry height="60" width="150" x="350" y="660" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-20" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Cancel Reservation&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;取消預約&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72.0" width="150" x="350" y="654.0" as="geometry" />
         </mxCell>
         <mxCell id="5oLgxxYjAunWtyLSRoeE-35" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.707;entryY=-0.017;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=none;endFill=0;" target="5oLgxxYjAunWtyLSRoeE-10">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="780" y="100" as="targetPoint" />
-          </mxGeometry>
+          <Array as="points"><mxPoint x="805" y="165" /><mxPoint x="466" y="165" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="5oLgxxYjAunWtyLSRoeE-37" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-21" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=none;endFill=0;" target="5oLgxxYjAunWtyLSRoeE-11">
           <mxGeometry relative="1" as="geometry" />
@@ -107,7 +107,7 @@
         <mxCell id="5oLgxxYjAunWtyLSRoeE-45" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-21" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=none;endFill=0;" target="5oLgxxYjAunWtyLSRoeE-20">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-21" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="Student" vertex="1">
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-21" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="Student&lt;br&gt;學生" vertex="1">
           <mxGeometry height="60" width="30" x="790" y="660" as="geometry" />
         </mxCell>
         <mxCell id="5oLgxxYjAunWtyLSRoeE-38" edge="1" parent="1" source="5oLgxxYjAunWtyLSRoeE-21" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=none;endFill=0;" target="5oLgxxYjAunWtyLSRoeE-12">
@@ -176,8 +176,8 @@
         <mxCell id="5oLgxxYjAunWtyLSRoeE-68" parent="1" style="text;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;caret-color: rgb(204, 0, 0); color: rgb(204, 0, 0); font-family: Helvetica; font-size: 16px; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none; float: none; display: inline !important;&quot;&gt;&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;&lt;/span&gt;" vertex="1">
           <mxGeometry height="40" width="90" x="240" y="870" as="geometry" />
         </mxCell>
-        <mxCell id="5oLgxxYjAunWtyLSRoeE-76" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 30px;&quot; face=&quot;Helvetica&quot;&gt;&lt;b&gt;StudySpace System&lt;/b&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="30" width="404" x="233" y="90" as="geometry" />
+        <mxCell id="5oLgxxYjAunWtyLSRoeE-76" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 30px;&quot; face=&quot;Helvetica&quot;&gt;&lt;b&gt;StudySpace System&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;校園自習室座位預約與候補管理系統&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56.0" width="404" x="233" y="77.0" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

@@ -33,6 +33,11 @@ public final class Main {
             });
             return;
         }
+        if (args.length > 0 && args[0].startsWith("-")) {
+            // 不認得的選項（例如 --help）只顯示用法，避免被當成資料庫路徑而建立奇怪的檔案
+            System.out.println("用法：java -cp 'out:lib/*' studyspace.Main [資料庫檔案路徑 | --demo]");
+            return;
+        }
         Path database = args.length > 0 ? Path.of(args[0]) : DEFAULT_DATABASE;
         try {
             SqliteLauncher.launch(database, new SqliteLifecycle());

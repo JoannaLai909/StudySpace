@@ -514,11 +514,11 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 4. CRC Cards
 5. Class Diagram
 6. Instance Sequence Diagram
-7. State-chart Diagram
+7. State-chart Diagram（Reservation：`docs/uml/StateChartDiagram.png`；WaitlistEntry：`docs/uml/StateChartDiagram-WaitlistEntry.png`）
 
 其中 UCD 與 CRC Cards 為分析文件，不是 UML 圖。
 
-所有 UML 內容應使用英文。
+所有 UML 內容以英文為主，Use Case Diagram、Activity Diagram、UCD 依課程範例附中文對照。
 
 本專題需選定一個核心 Use Case，並以該核心用例完成相關分析與 Java 程式展示。
 
@@ -710,41 +710,41 @@ StudySpace 是一套校園自習室座位預約與候補管理系統，旨在改
 
 ### 12.1 Use Case → Activity / UCD
 
-- [ ] Actor 名稱一致
-- [ ] 核心 Use Case 一致
-- [ ] Activity 與 UCD 的事件順序一致
-- [ ] 判斷條件符合共同規則
-- [ ] 沒有未確認的功能
+- [x] Actor 名稱一致
+- [x] 核心 Use Case 一致
+- [x] Activity 與 UCD 的事件順序一致
+- [x] 判斷條件符合共同規則
+- [x] 沒有未確認的功能
 
 ### 12.2 Activity / UCD → CRC / Class
 
-- [ ] 操作能找到對應類別責任
-- [ ] CRC 與 Class 名稱一致
-- [ ] Attributes 對應
-- [ ] Operations 對應
-- [ ] Collaborators 與類別關係一致
+- [x] 操作能找到對應類別責任
+- [x] CRC 與 Class 名稱一致
+- [x] Attributes 對應
+- [x] Operations 對應
+- [x] Collaborators 與類別關係一致
 
 ### 12.3 Class → State-chart
 
-- [ ] 核心物件存在於 Class Diagram
-- [ ] 狀態與物件屬性相符
-- [ ] 狀態轉換符合系統規則
-- [ ] 不存在互相矛盾的狀態條件
+- [x] 核心物件存在於 Class Diagram
+- [x] 狀態與物件屬性相符
+- [x] 狀態轉換符合系統規則
+- [x] 不存在互相矛盾的狀態條件
 
 ### 12.4 State-chart / Class → Sequence
 
-- [ ] Sequence 物件能對應 Class Diagram
-- [ ] 訊息對應 Operations
-- [ ] 訊息順序符合 Activity / UCD
-- [ ] 狀態轉換能對應 Sequence 訊息
+- [x] Sequence 物件能對應 Class Diagram
+- [x] 訊息對應 Operations
+- [x] 訊息順序符合 Activity / UCD
+- [x] 狀態轉換能對應 Sequence 訊息
 
 ### 12.5 UML → Java
 
-- [ ] 程式與核心 Use Case 一致
-- [ ] 正常流程可執行
-- [ ] 重要例外情境可測試
-- [ ] 程式資料更新符合共同規則
-- [ ] 全體組員能解釋實際執行過程
+- [x] 程式與核心 Use Case 一致
+- [x] 正常流程可執行
+- [x] 重要例外情境可測試
+- [x] 程式資料更新符合共同規則
+- [x] 全體組員能解釋實際執行過程
 
 ---
 
