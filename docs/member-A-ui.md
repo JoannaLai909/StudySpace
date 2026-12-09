@@ -5,23 +5,24 @@
 
 ## 執行方式
 
-需要 Java 17 以上（開發時使用 Java 21）。在專案根目錄執行：
+需要 Java 17 以上（開發時使用 Java 21），以及 `lib/` 內的 SQLite JDBC。完整編譯與執行方式見 README §17。
+只看畫面、不需要資料庫時可用 DEMO 模式：
 
 ```bash
-javac -encoding UTF-8 -d out $(find src -name '*.java')
-java -cp out studyspace.Main
+javac --release 17 -encoding UTF-8 -cp 'lib/*' -d out $(find src -name '*.java')
+java -cp 'out:lib/*' studyspace.Main --demo
 ```
 
 ## TEST ONLY 測試帳號
 
 | 帳號 | 密碼 | 角色 |
 |---|---|---|
-| s001 | test123 | Student（登入後有一筆待確認的候補保留） |
+| s001 | test123 | Student（`--demo` 模式登入後有一筆待確認的候補保留） |
 | s002 | test123 | Student |
 | s003 | test123 | 已停用的 Student，用來測試無法登入（C53） |
-| admin | admin123 | Admin（管理員畫面由其他組員負責，尚未整合） |
+| admin | admin123 | Admin（管理員畫面由組員 E 完成；`--demo` 模式不提供） |
 
-登入畫面下方也列有這張表，按「帶入」會自動填好帳號和密碼。
+登入畫面不顯示測試帳號（組員 E 已移除），請依上表輸入。
 程式內只保存密碼雜湊值；以上為假資料，不得使用真實學生資料。
 
 ## 檔案結構
@@ -44,8 +45,7 @@ java -cp out studyspace.Main
 畫面只依賴 `AuthService` 與 `WaitlistService` 兩個介面，介面中的 record 只是畫面要顯示的資料，
 **不是正式 Class Diagram**。
 
-- 組員 C 完成正式類別與 SQLite 後，提供這兩個介面的實作，並在 `Main.java` 換掉 `DemoBackend`。
-  若正式類別名稱或欄位不同，請告訴組員 A 調整介面。
+- 組員 C 的 `AuthenticationController`、`WaitlistController` 已實作這兩個介面；`Main.java` 預設使用 SQLite 後端，`--demo` 才使用 `DemoBackend`。
 - 組員 D 負責座位釋出、保留逾時後遞補下一位（C10 / C22）。`DemoBackend` 沒有實作遞補。
 - 組員 E 整合 UI 時，可直接使用 `StudentMainFrame` 的分頁加入其他畫面。
 

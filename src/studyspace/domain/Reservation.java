@@ -32,7 +32,7 @@ public final class Reservation {
     public static LocalDateTime ordinaryDeadline(LocalDate date,TimeSlot slot){return earlier(slot.getStartDateTime(date).plusMinutes(15),slot.getEndDateTime(date));}
     public LocalDateTime calculateHoldCheckInDeadline(LocalDateTime confirmedAt){
         LocalDateTime start=timeSlot.getStartDateTime(date), end=timeSlot.getEndDateTime(date);
-        if(confirmedAt.equals(start))throw new IllegalArgumentException("C55 exact start requires team decision");
+        // C55：確認時間恰好等於時段開始，視為時段開始後確認（確認後 10 分鐘），與 SqliteLifecycle、DemoBackend 一致
         if(!confirmedAt.isBefore(end))throw new IllegalArgumentException("Slot ended");
         return confirmedAt.isBefore(start)?calculateCheckInDeadline():earlier(confirmedAt.plusMinutes(10),end);
     }

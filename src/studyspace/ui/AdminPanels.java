@@ -193,6 +193,12 @@ final class AdminPanels {
         private void disableSelected() {
             SeatAdminView s = selected();
             if (s == null) return;
+            // C49：還有未來預約時先提示，不必先填原因（服務端仍會再檢查一次）
+            if (s.activeReservations() > 0) {
+                JOptionPane.showMessageDialog(this, "座位 " + s.seatLabel() + " 還有 " + s.activeReservations()
+                        + " 筆未來預約，請先在「所有預約」取消後再停用。", "停用座位", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             String reason = ask("停用座位 " + s.seatLabel() + " 的原因（可留空）：\n歷史預約紀錄不會刪除。", "停用座位");
             if (reason != null) perform("停用座位", () -> service.disableSeat(adminId, s.seatId(), reason));
         }
@@ -208,7 +214,7 @@ final class AdminPanels {
             super(service, adminId, "所有預約",
                     "查看所有學生的預約。取消有效預約時必須填寫原因，系統會通知學生並留下操作紀錄。",
                     new String[]{"編號", "學生", "自習室", "座位", "日期", "時段", "報到期限", "狀態"},
-                    new int[]{50, 130, 110, 70, 130, 140, 100, 90});
+                    new int[]{40, 115, 125, 55, 150, 160, 95, 80});
             UiStyle.styleCombo(dateBox);
             dateBox.addItem("全部日期");
             LocalDate today = service.now().toLocalDate();

@@ -85,10 +85,10 @@ public final class ReservationController implements ReservationService {
                     );
 
                 if (x.reservations.countActive(c, studentId) >= 3)
-                    return ActionResult.fail("已達有效預約上限（C18）");
+                    return ActionResult.fail("已達有效預約上限（每人最多 3 筆）（C28）");
 
                 if (x.reservations.hasActiveAt(c, studentId, date, slotNo))
-                    return ActionResult.fail("時段重疊（C18）");
+                    return ActionResult.fail("你在這個日期與時段已有其他有效預約（時段重疊），同一時段只能預約一個座位。（C18）");
 
                 // Calculate check-in deadline using Domain Entity.
                 LocalDateTime deadline = Reservation.ordinaryDeadline(

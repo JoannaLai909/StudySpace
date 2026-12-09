@@ -929,11 +929,23 @@ Windows 將 `out:lib/*` 改為 `out;lib/*`。第一次啟動時若資料庫沒�
 | s003 | test123 | 已停用的學生帳號，用來測試無法登入（C53） |
 | admin | admin123 | 管理員（座位、預約、學生帳號管理；`--demo` 模式不提供） |
 
-登入畫面下方也列有測試帳號，按「帶入」即可自動填入。程式內只保存密碼雜湊值。
+登入畫面不顯示測試帳號，請依上表輸入。程式內只保存密碼雜湊值；以上皆為假資料，不得使用真實學生資料。
 
-### 17.4 待補充
+### 17.4 系統展示操作流程（核心用例 Make Reservation）
 
-- 系統展示操作流程（依核心用例 Make Reservation 的 Activity Diagram）
+依 Activity Diagram 與 UCD 的順序展示：
+
+1. 以 `s001` 登入（Log In）。
+2. 在「座位預約」選擇自習室、日期（今天起 7 天內）與時段，系統顯示座位狀況（Search Seats）。
+3. 點選綠色座位 → 確認預約 → 顯示預約成功與報到期限（Make Reservation）。
+4. 例外情境：
+   - 選擇已開始的時段：座位全部不可預約（C35）。
+   - 選擇與自己已有預約重疊的時段：顯示時段重疊（C18）。
+   - 已有 3 筆有效預約時再預約：顯示已達上限（C28）。
+5. 額滿時段：按「登記候補」（Join Waitlist，extend）。
+6. 在同時段已有候補的情況下預約：系統提醒並在預約成功後自動取消該候補（C43）。
+7. 「我的預約」可查看預約、時段開始後按「報到」、時段開始前取消預約。
+8. 以 `admin` 登入可展示座位、預約、學生帳號管理與操作紀錄。
 
 各部分說明見 `docs/member-A-ui.md`、`docs/member-B-reservation.md`、`docs/member-C-backend.md`、`docs/member-D.md`、`docs/member-E-integration.md`。
 
@@ -972,7 +984,7 @@ Windows 將 `out:lib/*` 改為 `out;lib/*`。第一次啟動時若資料庫沒�
 
 ## 📌 19. 專案狀態
 
-**Project Status：Planning / Development（規則已於 v4.0 凍結）**
+**Project Status：Integration / Final Review（規則已於 v4.0 凍結；程式功能已整合完成）**
 
 目前主要規則：
 

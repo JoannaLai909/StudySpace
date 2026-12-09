@@ -14,7 +14,7 @@ public final class DomainSmokeTest {
         ok(room.countAvailableSeats(d,t,now)==1&&s.countActiveReservations(now)==1&&s.hasReservationConflict(d,t,now),"availability and count");
         ok(!r.canCheckIn(now)&&r.canCheckIn(d.atTime(8,0))&&!r.canCheckIn(d.atTime(8,15)),"check-in boundaries");
         ok(r.calculateHoldCheckInDeadline(now).equals(d.atTime(8,15))&&r.calculateHoldCheckInDeadline(d.atTime(8,20)).equals(d.atTime(8,30))&&r.calculateHoldCheckInDeadline(d.atTime(9,55)).equals(d.atTime(10,0)),"C55/C17");
-        try{r.calculateHoldCheckInDeadline(d.atTime(8,0));throw new AssertionError("unresolved boundary");}catch(IllegalArgumentException expected){}
+        ok(r.calculateHoldCheckInDeadline(d.atTime(8,0)).equals(d.atTime(8,10)),"C55 exact start counts as after start");
         r.checkIn(d.atTime(8,0));ok(r.isActive(d.atTime(9,0))&&!r.isActive(d.atTime(10,0)),"C38/C41");
         Student s3=new Student("s003","Student 3",true);
         // Synthetic queue fixture exercises ordering, not admission.
