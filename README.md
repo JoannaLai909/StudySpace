@@ -1017,7 +1017,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 | `<<create>> Reservation`、`calculateCheckInDeadline()` | `new Reservation(student, seat, slot, date, now)`、`Reservation.calculateCheckInDeadline`（C15） |
 | `updateStatus(CANCELLED)` | `WaitlistEntry.updateStatus`，再由 DAO 寫入並釋出保留座位（UCD S-2，C43） |
 
-狀態圖（核心物件 Reservation）的轉換對應：`makeReservation(...)`（一般預約，`ReservationController`）、`acceptWaitlistOffer(...)`（候補確認後建立預約，`WaitlistController` → `SqliteLifecycle`）、`checkIn(now)`、`updateStatus(status)`、`cancelReservation(...)`。
+狀態圖（核心物件 Reservation）的轉換對應：`makeReservation(...)`（一般預約，`ReservationController`）、`acceptWaitlistOffer(...)`（候補確認後建立預約，寫在圖註；`WaitlistController` → `SqliteLifecycle`）、`checkIn(now)`、`updateStatus(status)`、`cancelReservation(...)`。
 
 各部分說明見 `docs/member-A-ui.md`、`docs/member-B-reservation.md`、`docs/member-C-backend.md`、`docs/member-D.md`、`docs/member-E-integration.md`。
 
@@ -1063,7 +1063,7 @@ java -cp "out:lib/*" studyspace.db.IntegrationSmokeTest
 - Sequence Diagram：依報告第 9 節的 Instance Sequence Diagram 要求（ch05 第 9、13 頁、範例報告第 19 頁），只畫一條代表性情境：「學生預約成功，並自動取消自己同時段的候補（C43）」；不再使用 alt／opt，例外流程由 Activity Diagram 與 UCD 說明。圖下加註：`:ReservationPanel` 是畫面邊界物件，依課程範例不列入類別圖。確認預約時重新檢查 `hasStarted`；`updateStatus` 為 void，不畫回傳。
 - Activity Diagram／UCD：資格不符的條件補上「帳號停用」（與程式 `isEnabled()` 一致，C53）；候補分支限定「時段尚未開始」；7a 補上「按確認時時段已開始」，失敗節點改名為 Show Failure Message（顯示實際拒絕原因）。
 - Class Diagram／CRC：只保留 7 個類別（依課程範例不含畫面類別）；關聯線加上名稱；ReservationController 補上與 Seat、WaitlistEntry 的相依；WaitlistEntry 的 studyRoom、date、timeSlot 標為衍生屬性（`/`），並在圖上加註解框說明它們由該候補所屬的候補名單（自習室＋日期＋時段）取得。
-- State-chart：依專題說明只畫核心物件 Reservation 一張；補上管理員取消（含已報到，C48）；依課程檢核清單「會改變物件狀態的操作都要有對應轉換」，補上第二個起始轉換 `acceptWaitlistOffer(studentId, holdId)`（候補確認後也會建立 Reserved 預約，C55）。
+- State-chart：依專題說明只畫核心物件 Reservation 一張；補上管理員取消（含已報到，C48）；依課程檢核清單「會改變物件狀態的操作都要有對應轉換」，候補確認 `acceptWaitlistOffer(studentId, holdId)` 也會建立 Reserved 預約（C55），因 UML 規定一個區域只能有一個初始節點，所以只保留 `makeReservation` 一個起點，候補確認寫在指向 Reserved 的圖註。
 
 ### 規則修改程序
 
