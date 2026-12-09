@@ -203,8 +203,7 @@ CRC Cards 已依照課程範例完成正面及背面格式，正式 PDF 不包�
 
 | 文件 | 用途 |
 |---|---|
-| StudySpace_CRC_Submission.pdf | 正式 CRC Cards 繳交文件 |
-| StudySpace_CRC_Reviewed.docx | CRC Cards 可編輯原始檔 |
+| docs/StudySpace_CRC_Make_Reservation.docx | CRC Cards（核心用例 Make Reservation，8 張） |
 | Class Diagram | 正式類別圖與後續塑模依據 |
 | member-C-backend.md | 組員 C 的程式及塑模交接說明 |
 | SETUP.md | 開發環境建置說明 |
