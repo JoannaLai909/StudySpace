@@ -105,10 +105,10 @@ ActionResult acceptWaitlistOffer(Connection c, String studentId,
 
 ## 8. 待完成及版本管理
 
-- [ ] 確認真實 Lifecycle 已接入，測試逾期、釋位遞補、候補確認及報到。
-- [ ] 確認管理員相關功能與服務介面。
-- [ ] 以測試資料庫完成正式 UI 整合及全系統驗收。
-- [ ] 核對 CRC Cards、Class Diagram 與其他組員 UCD、Sequence、State-chart 的一致性。
+- [x] 確認真實 Lifecycle 已接入，測試逾期、釋位遞補、候補確認及報到。
+- [x] 確認管理員相關功能與服務介面。
+- [x] 以測試資料庫完成正式 UI 整合及全系統驗收。
+- [x] 核對 CRC Cards、Class Diagram 與其他組員 UCD、Sequence、State-chart 的一致性。
 
 本階段提交於 `member-c-backend`，團隊完成整合後再共同決定合併到 main。不要提交 `out/`、SQLite 資料庫、真實帳密；`lib/` 依團隊依賴管理方式處理，已手動套用的 `phase3-integration.patch` 不需重複執行。先核對 `git status` 及實際差異再提交。
 
@@ -116,54 +116,35 @@ ActionResult acceptWaitlistOffer(Connection c, String studentId,
 
 ## 9.1 CRC Cards 與 Class Diagram
 
-目前已建立 15 個核心分析類別：
-- Entity Classes：9 個
-- Controller Classes：3 個
-- Boundary Classes：3 個
+正式繳交的 CRC Cards（`docs/StudySpace_CRC_Make_Reservation.docx`）與 Class Diagram（`docs/uml/ClassDiagram.png`）只畫核心用例 Make Reservation 用到的 **7 個類別**：
+- Entity：Student、StudyRoom、Seat、TimeSlot、Reservation、WaitlistEntry
+- Control：ReservationController
 
-CRC Cards 已依照課程範例完成正面及背面格式，正式 PDF 不包含組內交接附錄。
-
-### 待核對事項
-
-| Class | 注意事項 |
-|---|---|
-| Student | 與 Notification 的 Association 是否需要列入 Collaborators。 |
-| StudyRoom | 與 Waitlist 的 Association 是否需要列入 Collaborators。 |
-| TimeSlot | 確認是否需要其他 Collaborators，若無則填寫 None。 |
-| WaitlistEntry | studyRoom、date、timeSlot 為衍生屬性，透過 Waitlist 取得。 |
-| TemporarySeatHold | 核對 Seat、Notification 是否需要列入 Collaborators。 |
-| Notification | 核對 TemporarySeatHold 與 ReservationController 的合作關係。 |
-| AuthenticationController | PasswordHasher、AccountDao 屬於實作層，未納入目前分析類別圖。 |
-| ReservationController | 核對 Student、TimeSlot 與其他類別的合作關係。 |
-| WaitlistController | 核對 TemporarySeatHold 及 ReservationController 的合作方向。 |
-
-上述事項須由組員依實際流程共同確認。
+依課程範例，畫面類別（ReservationPanel 等）不列入類別圖；Waitlist、TemporarySeatHold、Notification 及其他控制器屬於其他用例或實作層，程式中存在但不畫在核心用例的類別圖。WaitlistEntry 的 studyRoom、date、timeSlot 為衍生屬性（`/`，經由 Waitlist 取得）。CRC 與類別圖的屬性、方法、協作者已逐項核對一致。
 
 ## 9.2 Use Case 一致性
 
-- Make Reservation 已確認為 UC-01。
-- 其餘 Use Cases 暫時使用正式英文名稱，待組員統一編號。
-- Class Diagram 目前以座位預約及候補相關核心流程為主。
-- NotificationPanel、MyReservationsPanel 及管理員相關類別尚未納入目前分析類別圖。
-- 若需要擴大塑模範圍，應同步更新 CRC Cards 與 Class Diagram。
+- Make Reservation 為核心用例 UC-01。
+- 17 個 Use Case 名稱依 README §9.2。
+- 程式與 Sequence Diagram 的對照見 README §17.7。
 
 ## 9.3 後續組員注意事項
 
 ### Sequence Diagram
 
-- [ ] 確認使用的物件皆有對應的 Class。
-- [ ] 確認訊息名稱與 Class Diagram 的 Operations 一致。
-- [ ] 確認物件間的合作關係與 CRC Cards 一致。
-- [ ] 確認正常及例外流程符合 UCD、Activity Diagram。
-- [ ] 確認 C43 為預約成功後才取消自身同時段候補。
+- [x] 確認使用的物件皆有對應的 Class。
+- [x] 確認訊息名稱與 Class Diagram 的 Operations 一致。
+- [x] 確認物件間的合作關係與 CRC Cards 一致。
+- [x] 確認正常及例外流程符合 UCD、Activity Diagram。
+- [x] 確認 C43 為預約成功後才取消自身同時段候補。
 
 ### State-chart Diagram
 
-- [ ] 確認 ReservationStatus 的狀態轉換。
-- [ ] 確認 WaitlistEntryStatus 的狀態轉換。
-- [ ] 確認 HoldStatus 的狀態轉換。
-- [ ] 核對報到期限、保留期限及逾期處理規則。
-- [ ] 確認狀態轉換與 Sequence Diagram、README 一致。
+- [x] 確認 ReservationStatus 的狀態轉換。
+- [x] 確認 WaitlistEntryStatus 的狀態轉換。
+- [x] HoldStatus 不屬於核心用例物件，未另畫狀態圖（狀態由 SqliteLifecycle 處理）。
+- [x] 核對報到期限、保留期限及逾期處理規則。
+- [x] 確認狀態轉換與 Sequence Diagram、README 一致。
 
 ### 程式整合
 
