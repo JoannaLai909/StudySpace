@@ -19,6 +19,10 @@ public final class Reservation {
         this.checkInDeadline=Objects.requireNonNull(checkInDeadline);this.checkedInAt=checkedInAt;this.status=Objects.requireNonNull(status);
         student.attach(this);seat.attach(this);
     }
+    /** 建立新預約（Sequence Diagram 的 <<create>> Reservation）：狀態為 RESERVED，報到期限由 calculateCheckInDeadline() 計算。 */
+    public Reservation(Student student,Seat seat,TimeSlot timeSlot,LocalDate date,LocalDateTime createdAt){
+        this(0,student,seat,timeSlot,date,createdAt,ordinaryDeadline(date,timeSlot),null,ReservationStatus.RESERVED);
+    }
     public long getReservationId(){return reservationId;}
     public Student getStudent(){return student;}
     public Seat getSeat(){return seat;}

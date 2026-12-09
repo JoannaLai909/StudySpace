@@ -3,7 +3,14 @@ package studyspace.controller;
 
 import studyspace.ui.port.ReservationService;
 import studyspace.ui.port.WaitlistService.ActionResult;
+import studyspace.ui.port.WaitlistService.TimeSlotView;
 import studyspace.domain.Reservation;
+import studyspace.domain.Seat;
+import studyspace.domain.Student;
+import studyspace.domain.StudyRoom;
+import studyspace.domain.TimeSlot;
+import studyspace.domain.WaitlistEntry;
+import studyspace.domain.WaitlistEntryStatus;
 
 import java.sql.SQLException;
 import java.time.*;
@@ -24,15 +31,21 @@ public final class ReservationController implements ReservationService {
 
         try {
             return x.run((c, now) -> {
-                var slot = x.catalog.slot(c, slotNo).orElse(null);
+                // Sequence Diagram：searchSeats → TimeSlot.hasStarted → StudyRoom.getAvailableSeats
+                DomainLoader load = new DomainLoader(c);
+                TimeSlot slot = load.slot(slotNo);
+                StudyRoom room = load.room(roomId);
 
-                if (slot == null) return List.of();
+                if (slot == null || room == null) return List.of();
 
-                boolean valid = BackendContext.bookable(date, slot, now);
+                boolean started = slot.hasStarted(date, now);
+                boolean valid = !started && withinBookingWindow(date, now);
 
-                return x.catalog.seats(c, roomId, date, slotNo)
+                List<Seat> available = room.getAvailableSeats(date, slot, now);
+
+                return room.getSeats()
                     .stream()
-                    .map(s -> new SeatView(s.label(), valid && s.free()))
+                    .map(s -> new SeatView(s.getSeatLabel(), valid && available.contains(s)))
                     .toList();
             });
         } catch (SQLException ex) {
@@ -47,9 +60,14 @@ public final class ReservationController implements ReservationService {
         if (date == null) return false;
 
         try {
-            return x.run((c, now) ->
-                !x.entries.activeAt(c, studentId, date, slotNo).isEmpty()
-            );
+            return x.run((c, now) -> {
+                // Sequence Diagram：hasActiveWaitlistAt → Student.hasWaitlistConflict
+                DomainLoader load = new DomainLoader(c);
+                Student student = load.student(studentId);
+                TimeSlot slot = load.slot(slotNo);
+                return student != null && slot != null
+                    && student.hasWaitlistConflict(date, slot, now);
+            });
         } catch (SQLException ex) {
             throw new IllegalStateException("Waitlist query failed", ex);
         }
@@ -62,57 +80,70 @@ public final class ReservationController implements ReservationService {
 
         try {
             return x.run((c, now) -> {
+                // 依 Sequence Diagram 的順序呼叫領域物件；寫入資料庫仍由 DAO 在同一筆交易完成。
+                DomainLoader load = new DomainLoader(c);
+                TimeSlot slot = load.slot(slotNo);
+                StudyRoom room = load.room(roomId);
+                Student student = load.student(studentId);
 
-                if (!x.accounts.enabledStudent(c, studentId))
+                if (student == null)
                     return ActionResult.fail("學生帳號無效或已停用");
 
-                var slot = x.catalog.slot(c, slotNo).orElse(null);
-
-                if (slot == null || !BackendContext.bookable(date, slot, now))
+                // TimeSlot.hasStarted（C35）與 7 天內（C36）
+                if (slot == null || date == null
+                        || slot.hasStarted(date, now) || !withinBookingWindow(date, now))
                     return ActionResult.fail(
                         "時段已開始或不在 7 天內（C35/C36）"
                     );
 
-                var seat = x.catalog.seats(c, roomId, date, slotNo)
-                    .stream()
-                    .filter(s -> s.label().equals(seatLabel) && s.free())
+                // Seat.isAvailable：重新確認座位仍可預約（UCD 步驟 7）
+                Seat seat = room == null ? null : room.getSeats().stream()
+                    .filter(s -> s.getSeatLabel().equals(seatLabel))
                     .findFirst()
                     .orElse(null);
 
-                if (seat == null)
+                if (seat == null || !seat.isAvailable(date, slot, now))
                     return ActionResult.fail(
                         "此座位已無法預約，請重新選擇。"
                     );
 
-                if (x.reservations.countActive(c, studentId) >= 3)
+                // Student.isEnabled / countActiveReservations / hasReservationConflict（UCD 步驟 8）
+                if (!student.isEnabled())
+                    return ActionResult.fail("學生帳號無效或已停用");
+
+                if (student.countActiveReservations(now) >= 3)
                     return ActionResult.fail("已達有效預約上限（每人最多 3 筆）（C28）");
 
-                if (x.reservations.hasActiveAt(c, studentId, date, slotNo))
+                if (student.hasReservationConflict(date, slot, now))
                     return ActionResult.fail("你在這個日期與時段已有其他有效預約（時段重疊），同一時段只能預約一個座位。（C18）");
 
-                // Calculate check-in deadline using Domain Entity.
-                LocalDateTime deadline = Reservation.ordinaryDeadline(
-                    date, BackendContext.domainSlot(slot)
-                );
+                // 同時段的有效候補（S-2 要取消的對象），在建立預約前先找出
+                List<WaitlistEntry> own = student.getWaitlistEntries().stream()
+                    .filter(e -> e.isActive(now) && e.getTimeSlot().overlaps(e.getDate(), date, slot))
+                    .toList();
+
+                // <<create>> Reservation，再由 calculateCheckInDeadline() 算出報到期限（C15）
+                Reservation reservation = new Reservation(student, seat, slot, date, now);
+                LocalDateTime deadline = reservation.calculateCheckInDeadline();
 
                 long id = x.reservations.insert(
-                    c, studentId, seat.id(), date, slotNo, now, deadline
+                    c, studentId, seat.getSeatId(), date, slotNo, now, deadline
                 );
 
-                // C43/C44: Cancel overlapping waitlist entries
-                // only after the reservation has been inserted.
-                var own = x.entries.activeAt(c, studentId, date, slotNo);
+                // S-2（C43/C44）：WaitlistEntry.updateStatus(CANCELLED)，紀錄保留；
+                // 若該候補正持有保留座位，一併取消保留並釋出座位給下一位。
+                for (WaitlistEntry e : own) {
 
-                for (var e : own) {
+                    e.updateStatus(WaitlistEntryStatus.CANCELLED);
 
-                    var released = x.holds.cancelPendingForEntry(c, e.id());
+                    var released = x.holds.cancelPendingForEntry(c, e.getEntryId());
 
-                    if (!x.entries.cancel(c, e.id()))
+                    if (!x.entries.cancel(c, e.getEntryId()))
                         throw new SQLException("Waitlist state changed");
 
                     for (long sid : released) {
                         x.lifecycle.releaseSeat(
-                            c, sid, e.date(), e.slotNo(), now
+                            c, sid, e.getDate(), e.getTimeSlot().getSlotNo(), now
                         );
                     }
                 }
@@ -120,9 +151,9 @@ public final class ReservationController implements ReservationService {
                 return ActionResult.ok(
                     "預約成功！\n"
                     + "預約編號：" + id
-                    + "\n自習室：" + BackendContext.roomName(c, x.catalog, roomId)
-                    + " 座位：" + seat.label()
-                    + "\n日期：" + date + " " + BackendContext.slotView(slot)
+                    + "\n自習室：" + room.getName()
+                    + " 座位：" + seat.getSeatLabel()
+                    + "\n日期：" + date + " " + new TimeSlotView(slot.getSlotNo(), slot.getStartTime(), slot.getEndTime())
                     + "\n請於時段開始後、" + BackendContext.display(deadline) + " 前登入並按「報到」。"
                     + (own.isEmpty() ? "" : "\n同時段候補已自動取消。")
                 );
@@ -133,6 +164,12 @@ public final class ReservationController implements ReservationService {
                 "預約未完成，資料庫交易已取消，請重新查詢。"
             );
         }
+    }
+
+    /** C36：只能預約今天起 7 天內（含當天）。 */
+    private static boolean withinBookingWindow(LocalDate date, LocalDateTime now) {
+        LocalDate today = now.toLocalDate();
+        return date != null && !date.isBefore(today) && date.isBefore(today.plusDays(7));
     }
 
     @Override
